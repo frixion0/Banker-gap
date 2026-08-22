@@ -9,7 +9,8 @@ import {
   GapFilterConfig, 
   NSESector,
   NSEIndexSummary,
-  NSEMarketStatus
+  NSEMarketStatus,
+  TableColumn
 } from '../types';
 import { fetchNSEScreenerData, getInstantNSESnapshot } from '../utils/nseApi';
 import { NSEIndicesTape } from './NSEIndicesTape';
@@ -17,11 +18,15 @@ import { NSESectorPills } from './NSESectorPills';
 import { NSEScreenerTable } from './NSEScreenerTable';
 import { RankFilters } from './RankFilters';
 import { TopStatsBar } from './TopStatsBar';
+import { RowCustomizerModal } from './RowCustomizerModal';
 import { RefreshCw, Search, ShieldCheck, Flame, Zap, Clock, ArrowUpRight, ArrowDownRight, Filter } from 'lucide-react';
+import { DEFAULT_NSE_COLUMNS } from '../utils/columnsConfig';
 
 interface NSEPageProps {
   timeframe: Timeframe;
   config: SMIConfig;
+  columns?: TableColumn[];
+  onOpenColumnCustomizer: () => void;
   onSelectTicker: (item: any) => void;
   isConfigOpen: boolean;
   onOpenConfig: () => void;
@@ -32,6 +37,8 @@ interface NSEPageProps {
 export const NSEPage: React.FC<NSEPageProps> = ({
   timeframe,
   config,
+  columns = DEFAULT_NSE_COLUMNS,
+  onOpenColumnCustomizer,
   onSelectTicker,
 }) => {
   // Instant snapshot for 0ms cold-start
@@ -72,6 +79,25 @@ export const NSEPage: React.FC<NSEPageProps> = ({
     return ['RELIANCE', 'HDFCBANK', 'ICICIBANK', 'VEDL', 'HINDZINC', 'TCS', 'TATAMOTORS', 'INFY', 'SBIN', 'BHARTIARTL'];
   });
 
+  // Custom row order and pinned symbols for Indian Stocks
+  const [customOrder, setCustomOrder] = useState<string[]>(() => {
+    const saved = localStorage.getItem('nse_custom_row_order');
+    if (saved) {
+      try { return JSON.parse(saved); } catch (e) {}
+    }
+    return [];
+  });
+
+  const [pinnedSymbols, setPinnedSymbols] = useState<string[]>(() => {
+    const saved = localStorage.getItem('nse_pinned_rows');
+    if (saved) {
+      try { return JSON.parse(saved); } catch (e) {}
+    }
+    return [];
+  });
+
+  const [isCustomizerOpen, setIsCustomizerOpen] = useState(false);
+
   const toggleFavorite = useCallback((symbol: string) => {
     setFavorites((prev) => {
       const next = prev.includes(symbol)
@@ -80,6 +106,78 @@ export const NSEPage: React.FC<NSEPageProps> = ({
       localStorage.setItem('nse_smi_favorites', JSON.stringify(next));
       return next;
     });
+  }, []);
+
+  // Save pinned symbols
+  const togglePin = useCallback((symbol: string) => {
+    setPinnedSymbols((prev) => {
+      const next = prev.includes(symbol)
+        ? prev.filter((s) => s !== symbol)
+        : [...prev, symbol];
+      localStorage.setItem('nse_pinned_rows', JSON.stringify(next));
+      return next;
+    });
+  }, []);
+
+  // Row reordering functions
+  const handleMoveUp = useCallback((symbol: string) => {
+    setCustomOrder((prev) => {
+      const currentList = prev.length > 0 ? [...prev] : items.map((i) => i.symbol);
+      const idx = currentList.indexOf(symbol);
+      if (idx <= 0) return currentList;
+      const next = [...currentList];
+      const temp = next[idx - 1];
+      next[idx - 1] = next[idx];
+      next[idx] = temp;
+      localStorage.setItem('nse_custom_row_order', JSON.stringify(next));
+      return next;
+    });
+  }, [items]);
+
+  const handleMoveDown = useCallback((symbol: string) => {
+    setCustomOrder((prev) => {
+      const currentList = prev.length > 0 ? [...prev] : items.map((i) => i.symbol);
+      const idx = currentList.indexOf(symbol);
+      if (idx < 0 || idx >= currentList.length - 1) return currentList;
+      const next = [...currentList];
+      const temp = next[idx + 1];
+      next[idx + 1] = next[idx];
+      next[idx] = temp;
+      localStorage.setItem('nse_custom_row_order', JSON.stringify(next));
+      return next;
+    });
+  }, [items]);
+
+  const handleMoveToFront = useCallback((symbol: string) => {
+    setCustomOrder((prev) => {
+      const currentList = prev.length > 0 ? [...prev] : items.map((i) => i.symbol);
+      const next = [symbol, ...currentList.filter((s) => s !== symbol)];
+      localStorage.setItem('nse_custom_row_order', JSON.stringify(next));
+      return next;
+    });
+  }, [items]);
+
+  const handleMoveToBack = useCallback((symbol: string) => {
+    setCustomOrder((prev) => {
+      const currentList = prev.length > 0 ? [...prev] : items.map((i) => i.symbol);
+      const next = [...currentList.filter((s) => s !== symbol), symbol];
+      localStorage.setItem('nse_custom_row_order', JSON.stringify(next));
+      return next;
+    });
+  }, [items]);
+
+  const handleUpdateCustomOrder = useCallback((newOrder: string[], newPinned: string[]) => {
+    setCustomOrder(newOrder);
+    setPinnedSymbols(newPinned);
+    localStorage.setItem('nse_custom_row_order', JSON.stringify(newOrder));
+    localStorage.setItem('nse_pinned_rows', JSON.stringify(newPinned));
+  }, []);
+
+  const handleResetRowOrder = useCallback(() => {
+    setCustomOrder([]);
+    setPinnedSymbols([]);
+    localStorage.removeItem('nse_custom_row_order');
+    localStorage.removeItem('nse_pinned_rows');
   }, []);
 
   // Fetch NSE Screener Data in background with SWR
@@ -137,7 +235,7 @@ export const NSEPage: React.FC<NSEPageProps> = ({
       if (sec.includes('finan') || sec.includes('bank')) counts.FINANCIAL++;
       if (sec.includes('it') || sec.includes('tech')) counts.IT++;
       if (sec.includes('auto')) counts.AUTO++;
-      if (sec.includes('metal') || sec.includes('mining') || item.symbol === 'VEDL') counts.METALS++;
+      if (sec.includes('metal') || sec.includes('mining') || item.symbol === 'VEDL' || item.symbol === 'HINDZINC') counts.METALS++;
       if (sec.includes('energy') || sec.includes('oil') || sec.includes('gas') || sec.includes('power')) counts.ENERGY++;
       if (sec.includes('pharma') || sec.includes('health')) counts.PHARMA++;
       if (sec.includes('fmcg') || sec.includes('consumer') || sec.includes('retail')) counts.FMCG++;
@@ -168,7 +266,7 @@ export const NSEPage: React.FC<NSEPageProps> = ({
     };
   }, [items, favorites]);
 
-  // Filtered & Sorted Items
+  // Filtered & Sorted Items with Pinning & Custom Order support
   const filteredItems = useMemo(() => {
     let result = [...items];
 
@@ -185,7 +283,7 @@ export const NSEPage: React.FC<NSEPageProps> = ({
       } else if (activeSector === 'AUTO') {
         result = result.filter((i) => (i.sector || '').toLowerCase().includes('auto'));
       } else if (activeSector === 'METALS') {
-        result = result.filter((i) => (i.sector || '').toLowerCase().includes('metal') || (i.sector || '').toLowerCase().includes('mining') || i.symbol === 'VEDL');
+        result = result.filter((i) => (i.sector || '').toLowerCase().includes('metal') || (i.sector || '').toLowerCase().includes('mining') || i.symbol === 'VEDL' || i.symbol === 'HINDZINC');
       } else if (activeSector === 'ENERGY') {
         result = result.filter((i) => (i.sector || '').toLowerCase().includes('energy') || (i.sector || '').toLowerCase().includes('oil') || (i.sector || '').toLowerCase().includes('gas') || (i.sector || '').toLowerCase().includes('power'));
       } else if (activeSector === 'PHARMA') {
@@ -280,7 +378,7 @@ export const NSEPage: React.FC<NSEPageProps> = ({
       result = result.filter((i) => i.gapType === 'GAP_DOWN' || i.verticalGap < 0 || i.lastGapType === 'GAP_DOWN');
     }
 
-    // Sort result
+    // Standard sorting
     result.sort((a, b) => {
       let valA: number = 0;
       let valB: number = 0;
@@ -346,83 +444,123 @@ export const NSEPage: React.FC<NSEPageProps> = ({
       }
     });
 
-    return result;
-  }, [items, searchQuery, activeCategory, gapFilter, sortField, sortDirection, favorites]);
-
-  const handleSortChange = (field: SortField) => {
-    if (sortField === field) {
-      setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));
-    } else {
-      setSortField(field);
-      setSortDirection('desc');
+    // If custom order is active, re-order according to custom sequence
+    if (customOrder.length > 0) {
+      const orderMap = new Map<string, number>();
+      customOrder.forEach((sym, idx) => orderMap.set(sym, idx));
+      result.sort((a, b) => {
+        const idxA = orderMap.has(a.symbol) ? orderMap.get(a.symbol)! : 9999;
+        const idxB = orderMap.has(b.symbol) ? orderMap.get(b.symbol)! : 9999;
+        return idxA - idxB;
+      });
     }
-  };
+
+    // Always elevate pinned symbols to the very top
+    if (pinnedSymbols.length > 0) {
+      const pinnedSet = new Set(pinnedSymbols);
+      const pinnedItems = result.filter((i) => pinnedSet.has(i.symbol));
+      const unpinnedItems = result.filter((i) => !pinnedSet.has(i.symbol));
+      
+      // Keep pinned items in their explicit pinned order
+      pinnedItems.sort((a, b) => pinnedSymbols.indexOf(a.symbol) - pinnedSymbols.indexOf(b.symbol));
+      return [...pinnedItems, ...unpinnedItems];
+    }
+
+    return result;
+  }, [items, activeSector, searchQuery, activeCategory, gapFilter, sortField, sortDirection, favorites, customOrder, pinnedSymbols]);
+
+  // Items formatted for row customizer modal
+  const customizerItems = useMemo(() => {
+    return items.map((i) => ({
+      symbol: i.symbol,
+      name: `${i.companyName} (${i.sector})`,
+      price: i.lastPrice,
+      changePct: i.priceChangePercent24h,
+      isBull: i.isBull,
+    }));
+  }, [items]);
 
   return (
-    <div className="flex flex-col gap-4 pb-16">
-      {/* 1. Live Indian Indices Tape */}
-      <NSEIndicesTape
-        indices={indices}
-        marketStatus={marketStatus}
-        selectedSymbol={null}
-        onSelectIndex={(sym) => {
-          const match = items.find((i) => i.symbol === sym);
-          if (match) onSelectTicker(match);
-        }}
+    <div className="space-y-4">
+      
+      {/* Real-time Indices Tape */}
+      <NSEIndicesTape indices={indices} marketStatus={marketStatus} />
+
+      {/* Sector Category Pills */}
+      <NSESectorPills
+        activeSector={activeSector}
+        onSectorChange={setActiveSector}
+        sectorCounts={sectorCounts}
       />
 
-      {/* 2. Top Strategic Stats Summary Bar */}
+      {/* Top Stats Bar */}
       <TopStatsBar
         items={items}
         onSelectTicker={onSelectTicker}
-        onFilterCategory={setActiveCategory}
       />
 
-      {/* 3. Sector & Segment Selector Pills */}
-      <div className="bg-zinc-900/50 border border-zinc-800/80 rounded-2xl p-2.5 sm:p-3 shadow-inner">
-        <div className="flex items-center justify-between gap-2 mb-1.5 px-1">
-          <span className="text-xs font-bold text-zinc-300 uppercase tracking-wider">
-            Indian Market Segments & Sectors (NSE / BSE F&O)
-          </span>
-          <span className="text-[11px] text-zinc-400 font-mono">
-            {sectorCounts[activeSector]} instruments in view
-          </span>
-        </div>
-        <NSESectorPills
-          activeSector={activeSector}
-          onSectorChange={setActiveSector}
-          sectorCounts={sectorCounts}
-        />
-      </div>
-
-      {/* 4. Strategy & Gap Recency Filter Toolbar */}
+      {/* Pine Script Signal Filters */}
       <RankFilters
         activeCategory={activeCategory}
         onCategoryChange={setActiveCategory}
         counts={counts}
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
         sortField={sortField}
         sortDirection={sortDirection}
-        onSortChange={handleSortChange}
-        minVolume={0}
-        onMinVolumeChange={() => {}}
+        onSortChange={setSortField}
         gapFilter={gapFilter}
         onGapFilterChange={setGapFilter}
         freshGapsCount={counts.FRESH_GAP}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
       />
 
-      {/* 5. Main Indian Market Screener Table */}
+      {/* NSE Screener Table with Customizable Columns and Front/Back Row Movement */}
       <NSEScreenerTable
         items={filteredItems}
         favorites={favorites}
+        pinnedSymbols={pinnedSymbols}
+        columns={columns}
         onToggleFavorite={toggleFavorite}
+        onTogglePin={togglePin}
+        onMoveUp={handleMoveUp}
+        onMoveDown={handleMoveDown}
+        onMoveToFront={handleMoveToFront}
+        onMoveToBack={handleMoveToBack}
+        onOpenCustomizer={() => setIsCustomizerOpen(true)}
+        onOpenColumnCustomizer={onOpenColumnCustomizer}
         onSelectTicker={onSelectTicker}
         sortField={sortField}
         sortDirection={sortDirection}
-        onSortChange={handleSortChange}
+        onSortChange={(field) => {
+          if (sortField === field) {
+            setSortDirection((prev) => (prev === 'desc' ? 'asc' : 'desc'));
+          } else {
+            setSortField(field);
+            setSortDirection(field === 'symbol' || field === 'lastGapCandlesAgo' ? 'asc' : 'desc');
+          }
+          // If sorting by header, clear manual custom order override so the column sort takes effect
+          if (customOrder.length > 0) {
+            setCustomOrder([]);
+            localStorage.removeItem('nse_custom_row_order');
+          }
+        }}
         isScanning={isScanning}
       />
+
+      {/* Row Customizer Modal */}
+      <RowCustomizerModal
+        isOpen={isCustomizerOpen}
+        onClose={() => setIsCustomizerOpen(false)}
+        title="Customize NSE / BSE Row Order"
+        marketType="NSE"
+        items={customizerItems}
+        customOrder={customOrder}
+        pinnedSymbols={pinnedSymbols}
+        favorites={favorites}
+        onUpdateOrder={handleUpdateCustomOrder}
+        onResetOrder={handleResetRowOrder}
+      />
+
     </div>
   );
 };

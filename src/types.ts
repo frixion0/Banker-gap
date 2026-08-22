@@ -150,6 +150,73 @@ export type LayoutWidth = 'wide' | 'full' | 'standard';
 
 export type MarketMode = 'CRYPTO' | 'NSE';
 
+// Column Management Types
+export type CryptoColumnId =
+  | 'symbol'
+  | 'price'
+  | 'sparkline'
+  | 'currentSMI'
+  | 'gapRank'
+  | 'lastGap'
+  | 'bodySpread'
+  | 'signalState'
+  | 'volume'
+  | 'highLow'
+  | 'actions';
+
+export type NSEColumnId =
+  | 'symbol'
+  | 'price'
+  | 'sparkline'
+  | 'currentSMI'
+  | 'gapRank'
+  | 'lastGap'
+  | 'bodySpread'
+  | 'signalState'
+  | 'sector'
+  | 'lotSize'
+  | 'turnover'
+  | 'oi'
+  | 'actions';
+
+export type ColumnId = CryptoColumnId | NSEColumnId;
+
+export interface TableColumn {
+  id: string;
+  label: string;
+  shortLabel?: string;
+  isVisible: boolean;
+  isSticky?: boolean;
+  sortField?: SortField;
+  description: string;
+  category: 'core' | 'smi' | 'gap' | 'market' | 'derivatives';
+  minWidth?: string;
+  align?: 'left' | 'center' | 'right';
+}
+
+// Complete Workspace Preset saving indicator parameters, ranking choice, timeframe, columns, and filters
+export interface WorkspacePreset {
+  id: string;
+  name: string;
+  description?: string;
+  isBuiltIn?: boolean;
+  createdAt: number;
+  marketMode: MarketMode;
+  timeframe: Timeframe;
+  smiConfig: SMIConfig;
+  sortField: SortField;
+  sortDirection: SortDirection;
+  activeCategory: FilterCategory;
+  gapFilter: GapFilterConfig;
+  cryptoColumns: TableColumn[];
+  nseColumns: TableColumn[];
+  layoutWidth: LayoutWidth;
+  autoRefreshInterval: number;
+  minVolume: number;
+  nseSector?: NSESector;
+}
+
+
 export type NSESector = 
   | 'ALL'
   | 'NIFTY50'

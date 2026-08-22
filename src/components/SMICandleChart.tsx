@@ -166,7 +166,12 @@ export const SMICandleChart: React.FC<SMICandleChartProps> = ({
     setHoverIndex(smiCandles.length - 1);
   };
 
+  const isNSE = !item.symbol.endsWith('USDT') && !item.symbol.endsWith('BUSD');
+
   const formatPrice = (p: number) => {
+    if (isNSE) {
+      return p.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
     if (p >= 1000) return p.toFixed(2);
     if (p >= 1) return p.toFixed(4);
     return p.toFixed(6);
@@ -174,6 +179,9 @@ export const SMICandleChart: React.FC<SMICandleChartProps> = ({
 
   const formatTime = (ts: number) => {
     const d = new Date(ts);
+    if (activeTimeframe === '1d') {
+      return d.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
     return `${d.getMonth() + 1}/${d.getDate()} ${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}`;
   };
 
@@ -186,8 +194,12 @@ export const SMICandleChart: React.FC<SMICandleChartProps> = ({
           
           {/* Symbol info */}
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center font-bold text-emerald-400 text-xs sm:text-sm shrink-0">
-              {item.baseAsset.slice(0, 3)}
+            <div className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl border flex items-center justify-center font-bold text-xs sm:text-sm shrink-0 ${
+              isNSE 
+                ? 'bg-blue-500/10 border-blue-500/20 text-blue-400' 
+                : 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
+            }`}>
+              {isNSE ? '🇮🇳' : item.baseAsset.slice(0, 3)}
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 sm:gap-2">
@@ -195,7 +207,7 @@ export const SMICandleChart: React.FC<SMICandleChartProps> = ({
                   {item.symbol}
                 </h2>
                 <span className="text-[10px] sm:text-xs px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 font-mono">
-                  Perp
+                  {isNSE ? 'NSE F&O' : 'Perp'}
                 </span>
                 <span className={`text-[10px] sm:text-xs font-semibold px-1.5 sm:px-2 py-0.5 rounded ${
                   item.priceChangePercent24h >= 0 
@@ -206,25 +218,28 @@ export const SMICandleChart: React.FC<SMICandleChartProps> = ({
                 </span>
               </div>
               <p className="text-[11px] sm:text-xs text-zinc-400 font-mono flex items-center gap-1.5 sm:gap-2 truncate">
-                <span>Mark: <strong className="text-zinc-200">${formatPrice(item.lastPrice)}</strong></span>
+                <span>Mark: <strong className="text-zinc-200">{isNSE ? '₹' : '$'}{formatPrice(item.lastPrice)}</strong></span>
                 <span>•</span>
-                <span>Vol: <strong className="text-zinc-200">${(item.quoteVolume24h / 1e6).toFixed(1)}M</strong></span>
+                <span>Vol: <strong className="text-zinc-200">{isNSE ? `₹${(item.quoteVolume24h / 1e7).toFixed(1)} Cr` : `$${(item.quoteVolume24h / 1e6).toFixed(1)}M`}</strong></span>
               </p>
             </div>
           </div>
 
           {/* Timeframe Switcher & Actions */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <div className="flex items-center p-0.5 sm:p-1 bg-zinc-900 border border-zinc-800 rounded-xl overflow-x-auto max-w-[200px] sm:max-w-none">
-              <span className="text-[10px] sm:text-[11px] font-semibold text-zinc-400 px-1 sm:px-2">TF:</span>
+            <div className="flex items-center p-0.5 sm:p-1 bg-zinc-900 border border-zinc-800 rounded-xl overflow-x-auto max-w-[280px] sm:max-w-none no-scrollbar">
+              <span className="text-[10px] sm:text-[11px] font-semibold text-zinc-400 px-1 sm:px-2 flex items-center gap-1">
+                <Clock className="w-3 h-3 text-zinc-400" />
+                TF:
+              </span>
               <div className="flex items-center gap-0.5">
-                {TIMEFRAMES.slice(0, 6).map((tf) => (
+                {TIMEFRAMES.map((tf) => (
                   <button
                     key={tf.value}
                     onClick={() => onTimeframeChange(tf.value)}
                     className={`min-w-[28px] sm:min-w-[32px] px-1.5 sm:px-2 py-0.5 sm:py-1 text-[10px] sm:text-xs font-medium rounded-lg transition ${
                       activeTimeframe === tf.value
-                        ? 'bg-emerald-500 text-zinc-950 font-bold'
+                        ? isNSE ? 'bg-blue-500 text-white font-bold' : 'bg-emerald-500 text-zinc-950 font-bold'
                         : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 active:bg-zinc-800'
                     }`}
                   >
@@ -252,10 +267,10 @@ export const SMICandleChart: React.FC<SMICandleChartProps> = ({
           {currentHoverKline && (
             <div className="flex items-center gap-2 sm:gap-3 text-zinc-400 shrink-0">
               <span className="text-zinc-400">{formatTime(currentHoverKline.time)}</span>
-              <span>O: <strong className="text-zinc-200">${formatPrice(currentHoverKline.open)}</strong></span>
-              <span>H: <strong className="text-zinc-200">${formatPrice(currentHoverKline.high)}</strong></span>
-              <span>L: <strong className="text-zinc-200">${formatPrice(currentHoverKline.low)}</strong></span>
-              <span>C: <strong className="text-zinc-200">${formatPrice(currentHoverKline.close)}</strong></span>
+              <span>O: <strong className="text-zinc-200">{isNSE ? '₹' : '$'}{formatPrice(currentHoverKline.open)}</strong></span>
+              <span>H: <strong className="text-zinc-200">{isNSE ? '₹' : '$'}{formatPrice(currentHoverKline.high)}</strong></span>
+              <span>L: <strong className="text-zinc-200">{isNSE ? '₹' : '$'}{formatPrice(currentHoverKline.low)}</strong></span>
+              <span>C: <strong className="text-zinc-200">{isNSE ? '₹' : '$'}{formatPrice(currentHoverKline.close)}</strong></span>
             </div>
           )}
 
@@ -315,7 +330,7 @@ export const SMICandleChart: React.FC<SMICandleChartProps> = ({
                   <g key={`pgrid-${i}`}>
                     <line x1={0} y1={y} x2={chartWidth} y2={y} stroke="#27272a" strokeDasharray="3,3" strokeWidth="0.8" />
                     <text x={chartWidth + 6} y={y + 3.5} fill="#71717a" fontSize="10" fontFamily="monospace">
-                      ${formatPrice(p)}
+                      {isNSE ? '₹' : '$'}{formatPrice(p)}
                     </text>
                   </g>
                 );

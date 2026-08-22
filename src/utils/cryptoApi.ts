@@ -283,7 +283,19 @@ export async function fetchKlinesDirect(
     // Generate synthetic realistic klines
     const basePrice = symbol.includes('BTC') ? 96000 : symbol.includes('ETH') ? 2750 : symbol.includes('SOL') ? 195 : 10;
     const now = Date.now();
-    const intervalMs = 15 * 60 * 1000;
+    const intervalMultiplierMap: Record<string, number> = {
+      '1m': 60 * 1000,
+      '3m': 3 * 60 * 1000,
+      '5m': 5 * 60 * 1000,
+      '15m': 15 * 60 * 1000,
+      '30m': 30 * 60 * 1000,
+      '1h': 60 * 60 * 1000,
+      '2h': 2 * 60 * 60 * 1000,
+      '4h': 4 * 60 * 60 * 1000,
+      '8h': 8 * 60 * 60 * 1000,
+      '1d': 24 * 60 * 60 * 1000,
+    };
+    const intervalMs = intervalMultiplierMap[interval] || (15 * 60 * 1000);
     const klines: Kline[] = [];
     let cur = basePrice;
     for (let i = limit - 1; i >= 0; i--) {

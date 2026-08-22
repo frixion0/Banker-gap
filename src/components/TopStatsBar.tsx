@@ -18,15 +18,15 @@ export const TopStatsBar: React.FC<TopStatsBarProps> = ({ items, onSelectTicker,
 
   // Top Daily Gainer (highest stock % change)
   const topGainer = [...items]
-    .sort((a, b) => (b.priceChangePercent24h ?? b.spotTodayChangePct ?? 0) - (a.priceChangePercent24h ?? a.spotTodayChangePct ?? 0))[0];
+    .sort((a, b) => ((b.priceChangePercent24h ?? b.spotTodayChangePct ?? 0) - (a.priceChangePercent24h ?? a.spotTodayChangePct ?? 0)))[0];
 
   // Top Gap Up (highest positive vertical gap or candle gap)
   const topGapUp = [...items]
-    .sort((a, b) => b.gapRankScore - a.gapRankScore)[0];
+    .sort((a, b) => (b.gapRankScore ?? 0) - (a.gapRankScore ?? 0))[0];
 
   // Top Gap Down (lowest negative vertical gap or candle gap)
   const topGapDown = [...items]
-    .sort((a, b) => a.gapRankScore - b.gapRankScore)[0];
+    .sort((a, b) => (a.gapRankScore ?? 0) - (b.gapRankScore ?? 0))[0];
 
   // Overbought / Oversold counts
   const overboughtCount = items.filter(i => i.isOverbought).length;
@@ -89,7 +89,7 @@ export const TopStatsBar: React.FC<TopStatsBarProps> = ({ items, onSelectTicker,
                 +{(topGainer.priceChangePercent24h ?? topGainer.spotTodayChangePct ?? 0).toFixed(2)}%
               </div>
               <div className="text-[11px] text-zinc-400 font-mono">
-                {isNSE ? `₹${(topGainer.lastPrice || topGainer.spotPrice || 0).toLocaleString('en-IN')}` : `SMI: ${topGainer.currentSMI.toFixed(1)}`}
+                {isNSE ? `₹${(topGainer.lastPrice ?? topGainer.spotPrice ?? 0).toLocaleString('en-IN')}` : `SMI: ${(topGainer.currentSMI ?? 50).toFixed(1)}`}
               </div>
             </div>
           </div>
@@ -118,10 +118,10 @@ export const TopStatsBar: React.FC<TopStatsBarProps> = ({ items, onSelectTicker,
             </div>
             <div className="text-right">
               <div className="text-sm font-bold font-mono text-cyan-400">
-                +{topGapUp.gapRankScore > 0 ? topGapUp.gapRankScore.toFixed(2) : Math.abs(topGapUp.smiDelta).toFixed(2)} Gap
+                +{((topGapUp.gapRankScore ?? 0) > 0 ? (topGapUp.gapRankScore ?? 0) : Math.abs(topGapUp.smiDelta ?? 0)).toFixed(2)} Gap
               </div>
               <div className="text-[11px] text-zinc-400 font-mono">
-                SMI: {topGapUp.currentSMI.toFixed(1)}
+                SMI: {(topGapUp.currentSMI ?? 50).toFixed(1)}
               </div>
             </div>
           </div>

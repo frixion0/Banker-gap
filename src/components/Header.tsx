@@ -12,7 +12,10 @@ import {
   Monitor,
   Flame,
   Globe2,
-  TrendingUp
+  TrendingUp,
+  Bookmark,
+  SlidersHorizontal,
+  Save
 } from 'lucide-react';
 import { Timeframe, SMIConfig, LayoutWidth, MarketMode } from '../types';
 import { TIMEFRAMES } from '../utils/cryptoApi';
@@ -25,6 +28,9 @@ interface HeaderProps {
   config: SMIConfig;
   onOpenConfig: () => void;
   onOpenPineGuide: () => void;
+  onOpenPresets?: () => void;
+  onOpenColumnCustomizer?: () => void;
+  activePresetName?: string | null;
   onRefresh: () => void;
   isScanning: boolean;
   lastUpdated: number | null;
@@ -45,6 +51,9 @@ export const Header: React.FC<HeaderProps> = ({
   config,
   onOpenConfig,
   onOpenPineGuide,
+  onOpenPresets,
+  onOpenColumnCustomizer,
+  activePresetName,
   onRefresh,
   isScanning,
   lastUpdated,
@@ -107,6 +116,28 @@ export const Header: React.FC<HeaderProps> = ({
 
             {/* Mobile quick actions */}
             <div className="flex items-center gap-1.5 lg:hidden shrink-0">
+              {onOpenPresets && (
+                <button
+                  id="btn-presets-mobile"
+                  onClick={onOpenPresets}
+                  className="w-10 h-10 flex items-center justify-center rounded-xl bg-zinc-900 hover:bg-zinc-800 text-amber-400 border border-zinc-800 transition active:scale-95"
+                  title="Saved Presets & Workspace Views"
+                  aria-label="Saved Presets"
+                >
+                  <Bookmark className="w-4 h-4 fill-amber-400/20" />
+                </button>
+              )}
+              {onOpenColumnCustomizer && (
+                <button
+                  id="btn-columns-mobile"
+                  onClick={onOpenColumnCustomizer}
+                  className="w-10 h-10 flex items-center justify-center rounded-xl bg-zinc-900 hover:bg-zinc-800 text-blue-400 border border-zinc-800 transition active:scale-95"
+                  title="Customize Columns"
+                  aria-label="Customize Columns"
+                >
+                  <SlidersHorizontal className="w-4 h-4" />
+                </button>
+              )}
               <button
                 id="btn-pine-guide-mobile"
                 onClick={onOpenPineGuide}
@@ -237,6 +268,37 @@ export const Header: React.FC<HeaderProps> = ({
                 <Minimize2 className="w-3.5 h-3.5" />
               </button>
             </div>
+
+            {/* Saved Presets Button */}
+            {onOpenPresets && (
+              <button
+                id="btn-presets-desktop"
+                onClick={onOpenPresets}
+                className="hidden sm:flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-xl bg-zinc-900/80 hover:bg-zinc-800 border border-zinc-800 text-xs text-zinc-200 hover:text-white transition group shadow-sm"
+                title="Saved Presets & Workspace Views"
+              >
+                <Bookmark className="w-3.5 h-3.5 text-amber-400 fill-amber-400/20 group-hover:scale-110 transition" />
+                <span className="font-semibold">Presets & Save</span>
+                {activePresetName && (
+                  <span className="px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono border border-amber-500/30 truncate max-w-[90px]">
+                    {activePresetName}
+                  </span>
+                )}
+              </button>
+            )}
+
+            {/* Column Customizer Button */}
+            {onOpenColumnCustomizer && (
+              <button
+                id="btn-columns-desktop"
+                onClick={onOpenColumnCustomizer}
+                className="hidden md:flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-xl bg-zinc-900/80 hover:bg-zinc-800 border border-zinc-800 text-xs text-zinc-300 hover:text-white transition group shadow-sm"
+                title="Customize table columns"
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 text-blue-400 group-hover:scale-110 transition" />
+                <span className="font-medium">Columns</span>
+              </button>
+            )}
 
             {/* Quick Param Badge / Config Trigger */}
             <button

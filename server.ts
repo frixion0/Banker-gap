@@ -582,19 +582,31 @@ async function fetchNSEKlinesForSymbol(symbol: string, interval: string = '15m',
   }
 
   // Fallback to high-fidelity synthetic Indian stock price action
-  const klines = generateSyntheticNSEKlines(symbol, limit);
+  const klines = generateSyntheticNSEKlines(symbol, limit, interval);
   cache.nseKlines.set(cacheKey, { data: klines, timestamp: now });
   return klines;
 }
 
-function generateSyntheticNSEKlines(symbol: string, count: number = 80): Kline[] {
+function generateSyntheticNSEKlines(symbol: string, count: number = 80, interval: string = '15m'): Kline[] {
   const meta = NSE_BASE_PRICES[symbol] || { price: 1000, turnover: 500, lot: 100 };
   let basePrice = meta.price;
   
   const klines: Kline[] = [];
   let currentPrice = basePrice * (1 + (Math.sin(symbol.charCodeAt(0) * 11) * 0.03));
   const now = Date.now();
-  const intervalMs = 15 * 60 * 1000;
+  const intervalMap: Record<string, number> = {
+    '1m': 60 * 1000,
+    '3m': 3 * 60 * 1000,
+    '5m': 5 * 60 * 1000,
+    '15m': 15 * 60 * 1000,
+    '30m': 30 * 60 * 1000,
+    '1h': 60 * 60 * 1000,
+    '2h': 2 * 60 * 60 * 1000,
+    '4h': 4 * 60 * 60 * 1000,
+    '8h': 8 * 60 * 60 * 1000,
+    '1d': 24 * 60 * 60 * 1000,
+  };
+  const intervalMs = intervalMap[interval] || (15 * 60 * 1000);
 
   for (let i = count - 1; i >= 0; i--) {
     const time = now - i * intervalMs;

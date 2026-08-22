@@ -4,15 +4,22 @@ import { NSESector } from '../types';
 
 interface NSESectorPillsProps {
   activeSector: NSESector;
-  onSectorChange: (sector: NSESector) => void;
-  sectorCounts: Record<NSESector, number>;
+  onSectorChange?: (sector: NSESector) => void;
+  onSelectSector?: (sector: NSESector) => void;
+  sectorCounts?: Record<NSESector, number>;
+  counts?: Record<NSESector, number>;
 }
 
 export const NSESectorPills: React.FC<NSESectorPillsProps> = ({
   activeSector,
   onSectorChange,
+  onSelectSector,
   sectorCounts,
+  counts,
 }) => {
+  const handleSectorChange = onSectorChange || onSelectSector || (() => {});
+  const effectiveCounts = sectorCounts || counts || ({} as Record<NSESector, number>);
+
   const sectors: { id: NSESector; label: string; icon: React.ReactNode }[] = [
     { id: 'ALL', label: 'All F&O Stocks', icon: <Layers className="w-3.5 h-3.5 text-zinc-300" /> },
     { id: 'NIFTY50', label: 'Nifty 50 Heavyweights', icon: <PieChart className="w-3.5 h-3.5 text-blue-400" /> },
@@ -30,12 +37,12 @@ export const NSESectorPills: React.FC<NSESectorPillsProps> = ({
     <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
       {sectors.map((sec) => {
         const isActive = activeSector === sec.id;
-        const count = sectorCounts[sec.id] ?? 0;
+        const count = effectiveCounts[sec.id] ?? 0;
 
         return (
           <button
             key={sec.id}
-            onClick={() => onSectorChange(sec.id)}
+            onClick={() => handleSectorChange(sec.id)}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition border ${
               isActive
                 ? 'bg-zinc-800 text-zinc-100 border-zinc-700 shadow-sm font-semibold'

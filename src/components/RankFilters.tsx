@@ -40,7 +40,7 @@ export const RankFilters: React.FC<RankFiltersProps> = ({
   activeCategory,
   onSelectCategory,
   onCategoryChange,
-  counts,
+  counts = {} as Record<FilterCategory, number>,
   sortField = 'gapRank',
   sortDirection = 'desc',
   onSortChange,
@@ -163,7 +163,7 @@ export const RankFilters: React.FC<RankFiltersProps> = ({
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 no-scrollbar touch-pan-x max-w-full">
           {tabs.map((tab) => {
             const isActive = activeCategory === tab.id;
-            const count = counts[tab.id] ?? 0;
+            const count = (counts && counts[tab.id]) ?? 0;
             return (
               <button
                 key={tab.id}
