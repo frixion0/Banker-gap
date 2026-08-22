@@ -1168,6 +1168,14 @@ async function startServer() {
     .then((snap) => console.log(`[NSE Engine] Market snapshot warmed with ${snap.quotes.length} F&O underlying stocks`))
     .catch((err) => console.error('[NSE Engine] Snapshot warmup error:', err));
 
+  // Periodic background refresh every 10 seconds to keep memory cache hot
+  setInterval(async () => {
+    try {
+      cache.marketQuotes.timestamp = 0;
+      await getComprehensiveMarketSnapshot();
+    } catch (e) {}
+  }, 10000);
+
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
       server: { middlewareMode: true },

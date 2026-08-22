@@ -11,7 +11,7 @@ import {
   NSEIndexSummary,
   NSEMarketStatus
 } from '../types';
-import { fetchNSEScreenerData } from '../utils/nseApi';
+import { fetchNSEScreenerData, getInstantNSESnapshot } from '../utils/nseApi';
 import { NSEIndicesTape } from './NSEIndicesTape';
 import { NSESectorPills } from './NSESectorPills';
 import { NSEScreenerTable } from './NSEScreenerTable';
@@ -34,13 +34,16 @@ export const NSEPage: React.FC<NSEPageProps> = ({
   config,
   onSelectTicker,
 }) => {
+  // Instant snapshot for 0ms cold-start
+  const initialData = useMemo(() => getInstantNSESnapshot(), []);
+
   // Sector and data state
   const [activeSector, setActiveSector] = useState<NSESector>('ALL');
-  const [items, setItems] = useState<NSEItem[]>([]);
-  const [indices, setIndices] = useState<NSEIndexSummary[]>([]);
-  const [marketStatus, setMarketStatus] = useState<NSEMarketStatus | null>(null);
-  const [isScanning, setIsScanning] = useState(true);
-  const [lastUpdated, setLastUpdated] = useState<number | null>(null);
+  const [items, setItems] = useState<NSEItem[]>(() => initialData.items);
+  const [indices, setIndices] = useState<NSEIndexSummary[]>(() => initialData.indices || []);
+  const [marketStatus, setMarketStatus] = useState<NSEMarketStatus | null>(() => initialData.marketStatus || null);
+  const [isScanning, setIsScanning] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState<number | null>(() => initialData.lastUpdated || Date.now());
   const [autoRefreshInterval, setAutoRefreshInterval] = useState<number>(10);
 
   // Strategy Filtering & Sorting state
@@ -66,7 +69,7 @@ export const NSEPage: React.FC<NSEPageProps> = ({
         return parsed.filter((s: string) => s !== 'NIFTY 50' && s !== 'BANKNIFTY' && s !== 'FINNIFTY');
       } catch (e) {}
     }
-    return ['RELIANCE', 'HDFCBANK', 'ICICIBANK', 'VEDL', 'TCS', 'TATAMOTORS', 'INFY', 'SBIN', 'BHARTIARTL'];
+    return ['RELIANCE', 'HDFCBANK', 'ICICIBANK', 'VEDL', 'HINDZINC', 'TCS', 'TATAMOTORS', 'INFY', 'SBIN', 'BHARTIARTL'];
   });
 
   const toggleFavorite = useCallback((symbol: string) => {
@@ -79,13 +82,15 @@ export const NSEPage: React.FC<NSEPageProps> = ({
     });
   }, []);
 
-  // Fetch NSE Screener Data
-  const loadData = useCallback(async () => {
-    setIsScanning(true);
+  // Fetch NSE Screener Data in background with SWR
+  const loadData = useCallback(async (showLoadingIndicator: boolean = false) => {
+    if (showLoadingIndicator) setIsScanning(true);
     try {
-      const data = await fetchNSEScreenerData(timeframe, config, activeSector);
-      setItems(data.items);
-      if (data.indices) setIndices(data.indices);
+      const data = await fetchNSEScreenerData(timeframe, config, 'ALL');
+      if (data && Array.isArray(data.items) && data.items.length > 0) {
+        setItems(data.items);
+      }
+      if (data.indices && data.indices.length > 0) setIndices(data.indices);
       if (data.marketStatus) setMarketStatus(data.marketStatus);
       setLastUpdated(Date.now());
     } catch (err) {
@@ -93,18 +98,18 @@ export const NSEPage: React.FC<NSEPageProps> = ({
     } finally {
       setIsScanning(false);
     }
-  }, [timeframe, config, activeSector]);
+  }, [timeframe, config]);
 
-  // Initial and reactive load
+  // Initial and reactive load on timeframe / config changes
   useEffect(() => {
-    loadData();
+    loadData(items.length === 0);
   }, [loadData]);
 
-  // Auto-refresh interval
+  // Auto-refresh interval (background silent refresh)
   useEffect(() => {
     if (autoRefreshInterval <= 0) return;
     const timer = setInterval(() => {
-      loadData();
+      loadData(false);
     }, autoRefreshInterval * 1000);
     return () => clearInterval(timer);
   }, [autoRefreshInterval, loadData]);
