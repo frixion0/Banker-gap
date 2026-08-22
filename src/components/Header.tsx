@@ -51,79 +51,82 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const containerClass = 
     layoutWidth === 'full' 
-      ? 'w-full px-4 sm:px-6 py-3.5' 
+      ? 'w-full px-3 sm:px-6 py-3 sm:py-3.5' 
       : layoutWidth === 'standard' 
-      ? 'max-w-7xl mx-auto px-4 sm:px-6 py-3.5' 
-      : 'max-w-[1720px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-3.5';
+      ? 'max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-3.5' 
+      : 'max-w-[1720px] w-full mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-3.5';
 
   return (
     <header className="border-b border-zinc-800 bg-zinc-950/95 backdrop-blur-md sticky top-0 z-30">
       <div className={containerClass}>
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 sm:gap-4">
           
           {/* Brand & Indicator Title */}
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500/20 to-teal-500/10 border border-emerald-500/30 flex items-center justify-center shadow-inner">
-                <Radio className="w-5 h-5 text-emerald-400 animate-pulse" />
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-emerald-500/20 to-teal-500/10 border border-emerald-500/30 flex items-center justify-center shadow-inner shrink-0">
+                <Radio className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400 animate-pulse" />
               </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h1 className="text-base sm:text-lg font-bold text-zinc-100 tracking-tight">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                  <h1 className="text-sm sm:text-base md:text-lg font-bold text-zinc-100 tracking-tight truncate">
                     Crypto Futures SMI Screener
                   </h1>
-                  <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                  <span className="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap">
                     Wickless Floating Candles
                   </span>
                 </div>
-                <p className="text-xs text-zinc-400 flex items-center gap-2">
-                  <span>Pine Script® v6 Math</span>
+                <p className="text-[11px] sm:text-xs text-zinc-400 flex items-center gap-1.5 sm:gap-2 truncate">
+                  <span>Pine Script® v6</span>
                   <span className="text-zinc-600">•</span>
-                  <span>Rank by Candle Gap Up & Down</span>
+                  <span className="truncate">Candle Gap Up & Down</span>
                 </p>
               </div>
             </div>
 
-            {/* Mobile quick actions */}
-            <div className="flex items-center gap-2 lg:hidden">
+            {/* Mobile quick actions (44px min touch target on mobile) */}
+            <div className="flex items-center gap-1.5 lg:hidden shrink-0">
               <button
                 id="btn-pine-guide-mobile"
                 onClick={onOpenPineGuide}
-                className="p-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 transition"
+                className="w-10 h-10 flex items-center justify-center rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 transition active:scale-95"
                 title="View Pine Script"
+                aria-label="View Pine Script"
               >
-                <Code className="w-4 h-4" />
+                <Code className="w-4 h-4 text-amber-400" />
               </button>
               <button
                 id="btn-config-mobile"
                 onClick={onOpenConfig}
-                className="p-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 transition"
+                className="w-10 h-10 flex items-center justify-center rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 transition active:scale-95"
                 title="Indicator Settings"
+                aria-label="Indicator Settings"
               >
-                <Sliders className="w-4 h-4" />
+                <Sliders className="w-4 h-4 text-emerald-400" />
               </button>
               <button
                 id="btn-refresh-mobile"
                 onClick={onRefresh}
                 disabled={isScanning}
-                className="p-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition disabled:opacity-50"
+                className="w-10 h-10 flex items-center justify-center rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-zinc-950 transition disabled:opacity-50 active:scale-95 shadow-sm"
                 title="Refresh"
+                aria-label="Refresh screener"
               >
                 <RefreshCw className={`w-4 h-4 ${isScanning ? 'animate-spin' : ''}`} />
               </button>
             </div>
           </div>
 
-          {/* Timeframe & Controls */}
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          {/* Timeframe & Controls Toolbar */}
+          <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2 sm:gap-3">
             
-            {/* Timeframe Selector Pills */}
-            <div className="flex items-center p-1 bg-zinc-900/90 border border-zinc-800 rounded-xl">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 px-2 flex items-center gap-1">
+            {/* Timeframe Selector Pills with smooth horizontal scrolling on mobile */}
+            <div className="flex items-center p-1 bg-zinc-900/90 border border-zinc-800 rounded-xl overflow-x-auto max-w-full no-scrollbar">
+              <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-zinc-400 px-1.5 sm:px-2 flex items-center gap-1 shrink-0">
                 <Clock className="w-3 h-3 text-zinc-400" />
                 TF:
               </span>
-              <div className="flex items-center gap-0.5 overflow-x-auto">
+              <div className="flex items-center gap-0.5 shrink-0">
                 {TIMEFRAMES.map((tf) => {
                   const isActive = timeframe === tf.value;
                   return (
@@ -131,10 +134,10 @@ export const Header: React.FC<HeaderProps> = ({
                       key={tf.value}
                       id={`btn-timeframe-${tf.value}`}
                       onClick={() => onTimeframeChange(tf.value)}
-                      className={`px-2.5 py-1 text-xs font-medium rounded-lg transition-all ${
+                      className={`min-w-[32px] sm:min-w-[36px] min-h-[30px] sm:min-h-[32px] px-2 sm:px-2.5 py-1 text-xs font-medium rounded-lg transition-all flex items-center justify-center ${
                         isActive
                           ? 'bg-emerald-500 text-zinc-950 font-bold shadow-sm'
-                          : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60'
+                          : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60 active:bg-zinc-800'
                       }`}
                     >
                       {tf.label}
@@ -144,17 +147,17 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
             </div>
 
-            {/* Layout Width Mode Toggle (Expanded / Full / Standard) */}
+            {/* Layout Width Mode Toggle */}
             <div className="hidden sm:flex items-center bg-zinc-900/90 border border-zinc-800 rounded-xl p-1 text-xs">
               <button
                 id="btn-view-wide"
                 onClick={() => onLayoutWidthChange('wide')}
-                className={`px-2.5 py-1 rounded-lg flex items-center gap-1 text-xs transition ${
+                className={`min-h-[32px] px-2.5 py-1 rounded-lg flex items-center gap-1 text-xs transition ${
                   layoutWidth === 'wide'
                     ? 'bg-zinc-800 text-emerald-400 font-semibold shadow-sm'
                     : 'text-zinc-400 hover:text-zinc-200'
                 }`}
-                title="Expanded Wide View (Recommended for widescreen)"
+                title="Expanded Wide View (1720px)"
               >
                 <Monitor className="w-3.5 h-3.5" />
                 <span className="hidden md:inline">Wide</span>
@@ -162,7 +165,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 id="btn-view-full"
                 onClick={() => onLayoutWidthChange('full')}
-                className={`px-2.5 py-1 rounded-lg flex items-center gap-1 text-xs transition ${
+                className={`min-h-[32px] px-2.5 py-1 rounded-lg flex items-center gap-1 text-xs transition ${
                   layoutWidth === 'full'
                     ? 'bg-zinc-800 text-emerald-400 font-semibold shadow-sm'
                     : 'text-zinc-400 hover:text-zinc-200'
@@ -175,12 +178,12 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 id="btn-view-standard"
                 onClick={() => onLayoutWidthChange('standard')}
-                className={`px-2.5 py-1 rounded-lg flex items-center gap-1 text-xs transition ${
+                className={`min-h-[32px] px-2.5 py-1 rounded-lg flex items-center gap-1 text-xs transition ${
                   layoutWidth === 'standard'
                     ? 'bg-zinc-800 text-emerald-400 font-semibold shadow-sm'
                     : 'text-zinc-400 hover:text-zinc-200'
                 }`}
-                title="Compact Standard View"
+                title="Standard Max Width"
               >
                 <Minimize2 className="w-3.5 h-3.5" />
               </button>
@@ -190,7 +193,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               id="btn-config-desktop"
               onClick={onOpenConfig}
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900/80 hover:bg-zinc-800 border border-zinc-800 text-xs text-zinc-300 transition group"
+              className="hidden sm:flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-xl bg-zinc-900/80 hover:bg-zinc-800 border border-zinc-800 text-xs text-zinc-300 transition group"
               title="Click to adjust %K, %D, Signal EMA parameters"
             >
               <Sliders className="w-3.5 h-3.5 text-zinc-400 group-hover:text-emerald-400 transition" />
@@ -200,13 +203,14 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
 
             {/* Auto Refresh Dropdown */}
-            <div className="flex items-center bg-zinc-900/80 border border-zinc-800 rounded-xl px-2 py-1">
+            <div className="flex items-center min-h-[36px] bg-zinc-900/80 border border-zinc-800 rounded-xl px-2.5 py-1">
               <span className="text-[11px] text-zinc-400 mr-1.5 hidden md:inline">Auto:</span>
               <select
                 id="select-auto-refresh"
                 value={autoRefreshInterval}
                 onChange={(e) => onAutoRefreshChange(Number(e.target.value))}
                 className="bg-transparent text-xs text-zinc-200 focus:outline-none cursor-pointer pr-1"
+                aria-label="Auto refresh interval"
               >
                 <option value={0} className="bg-zinc-900 text-zinc-200">Off</option>
                 <option value={5} className="bg-zinc-900 text-zinc-200">5s</option>
@@ -216,23 +220,23 @@ export const Header: React.FC<HeaderProps> = ({
               </select>
             </div>
 
-            {/* Pine Script Guide Button */}
+            {/* Pine Script Guide Button (Desktop) */}
             <button
               id="btn-pine-guide-desktop"
               onClick={onOpenPineGuide}
-              className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900/80 hover:bg-zinc-800 border border-zinc-800 text-xs text-zinc-300 transition"
+              className="hidden md:flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-xl bg-zinc-900/80 hover:bg-zinc-800 border border-zinc-800 text-xs text-zinc-300 transition"
               title="View Pine Script & Formula details"
             >
               <Code className="w-3.5 h-3.5 text-amber-400" />
               <span>Pine Script</span>
             </button>
 
-            {/* Manual Refresh Button */}
+            {/* Manual Refresh Button (Desktop) */}
             <button
               id="btn-manual-refresh"
               onClick={onRefresh}
               disabled={isScanning}
-              className="hidden lg:flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-zinc-950 font-semibold text-xs transition shadow-sm disabled:opacity-50"
+              className="hidden lg:flex items-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-zinc-950 font-semibold text-xs transition shadow-sm disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isScanning ? 'animate-spin' : ''}`} />
               <span>{isScanning ? 'Scanning...' : 'Scan Now'}</span>
@@ -241,37 +245,38 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Sub-bar with Live search and Quick stats */}
-        <div className="mt-3 pt-2.5 border-t border-zinc-900 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
-          <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+        <div className="mt-2.5 sm:mt-3 pt-2.5 border-t border-zinc-900 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-2.5">
+          <div className="relative flex-1 max-w-full sm:max-w-md">
+            <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               id="input-search-futures"
               type="text"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search crypto futures (e.g., BTC, SOL, DOGE, ETH)..."
-              className="w-full pl-9 pr-3 py-1.5 bg-zinc-900/70 hover:bg-zinc-900 focus:bg-zinc-900 border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none transition"
+              className="w-full pl-9 pr-8 py-2 sm:py-1.5 bg-zinc-900/70 hover:bg-zinc-900 focus:bg-zinc-900 border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs sm:text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none transition min-h-[38px] sm:min-h-0"
             />
             {searchQuery && (
               <button
                 onClick={() => onSearchChange('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-zinc-400 hover:text-zinc-200"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center text-xs text-zinc-400 hover:text-zinc-200"
+                aria-label="Clear search"
               >
                 ✕
               </button>
             )}
           </div>
 
-          <div className="flex items-center justify-between sm:justify-end gap-3 text-xs text-zinc-400">
+          <div className="flex items-center justify-between sm:justify-end gap-3 text-[11px] sm:text-xs text-zinc-400">
             <div className="flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span className="text-zinc-300 font-medium">{totalCount} Futures</span>
+              <span className="text-zinc-300 font-medium">{totalCount} Pairs</span>
               <span className="text-zinc-600">|</span>
-              <span className="text-zinc-400">Timeframe: <strong className="text-emerald-400">{timeframe}</strong></span>
+              <span className="text-zinc-400">TF: <strong className="text-emerald-400">{timeframe}</strong></span>
             </div>
             {lastUpdated && (
-              <span className="text-[11px] text-zinc-400">
-                Synced {new Date(lastUpdated).toLocaleTimeString()}
+              <span className="text-[10px] sm:text-[11px] text-zinc-500 font-mono">
+                {new Date(lastUpdated).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
               </span>
             )}
           </div>

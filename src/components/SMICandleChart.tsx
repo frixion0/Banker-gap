@@ -139,14 +139,26 @@ export const SMICandleChart: React.FC<SMICandleChartProps> = ({
     return smiTopY + smiHeight - (clamped / 100) * smiHeight;
   };
 
-  // Handle Mouse Hover
-  const handleMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - rect.left;
+  // Handle Mouse Hover & Touch Drag
+  const handlePointerPosition = (clientX: number, targetRect: DOMRect) => {
+    const x = clientX - targetRect.left;
     if (x >= 0 && x <= chartWidth && candleCount > 0) {
       const idx = Math.floor(x / slotWidth);
       const clampedIdx = Math.max(0, Math.min(candleCount - 1, idx));
       setHoverIndex(clampedIdx);
+    }
+  };
+
+  const handleMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    handlePointerPosition(e.clientX, rect);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<SVGSVGElement>) => {
+    if (e.touches.length > 0) {
+      const touch = e.touches[0];
+      const rect = e.currentTarget.getBoundingClientRect();
+      handlePointerPosition(touch.clientX, rect);
     }
   };
 
@@ -166,26 +178,26 @@ export const SMICandleChart: React.FC<SMICandleChartProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-zinc-950/80 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 animate-in fade-in duration-200">
-      <div className="bg-zinc-900 border border-zinc-800 w-full max-w-6xl h-[92vh] max-h-[850px] rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+    <div className="fixed inset-0 z-50 bg-zinc-950/85 backdrop-blur-md flex items-center justify-center p-1 sm:p-4 animate-in fade-in duration-200">
+      <div className="bg-zinc-900 border border-zinc-800 w-full max-w-6xl h-[96vh] sm:h-[90vh] max-h-[850px] rounded-xl sm:rounded-2xl flex flex-col overflow-hidden shadow-2xl">
         
         {/* Modal Top Header */}
-        <div className="px-4 sm:px-6 py-3.5 border-b border-zinc-800 bg-zinc-950 flex flex-wrap items-center justify-between gap-3">
+        <div className="px-3 sm:px-6 py-2.5 sm:py-3.5 border-b border-zinc-800 bg-zinc-950 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
           
           {/* Symbol info */}
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center font-bold text-emerald-400">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center font-bold text-emerald-400 text-xs sm:text-sm shrink-0">
               {item.baseAsset.slice(0, 3)}
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-base sm:text-lg font-bold text-zinc-100">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <h2 className="text-sm sm:text-base md:text-lg font-bold text-zinc-100 truncate">
                   {item.symbol}
                 </h2>
-                <span className="text-xs px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 font-mono">
-                  Perpetual
+                <span className="text-[10px] sm:text-xs px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 font-mono">
+                  Perp
                 </span>
-                <span className={`text-xs font-semibold px-2 py-0.5 rounded ${
+                <span className={`text-[10px] sm:text-xs font-semibold px-1.5 sm:px-2 py-0.5 rounded ${
                   item.priceChangePercent24h >= 0 
                     ? 'bg-emerald-500/15 text-emerald-400' 
                     : 'bg-rose-500/15 text-rose-400'
@@ -193,27 +205,27 @@ export const SMICandleChart: React.FC<SMICandleChartProps> = ({
                   {item.priceChangePercent24h >= 0 ? '+' : ''}{item.priceChangePercent24h.toFixed(2)}%
                 </span>
               </div>
-              <p className="text-xs text-zinc-400 font-mono flex items-center gap-2">
-                <span>Mark Price: <strong className="text-zinc-200">${formatPrice(item.lastPrice)}</strong></span>
+              <p className="text-[11px] sm:text-xs text-zinc-400 font-mono flex items-center gap-1.5 sm:gap-2 truncate">
+                <span>Mark: <strong className="text-zinc-200">${formatPrice(item.lastPrice)}</strong></span>
                 <span>•</span>
-                <span>24h Vol: <strong className="text-zinc-200">${(item.quoteVolume24h / 1e6).toFixed(1)}M</strong></span>
+                <span>Vol: <strong className="text-zinc-200">${(item.quoteVolume24h / 1e6).toFixed(1)}M</strong></span>
               </p>
             </div>
           </div>
 
           {/* Timeframe Switcher & Actions */}
-          <div className="flex items-center gap-2">
-            <div className="flex items-center p-1 bg-zinc-900 border border-zinc-800 rounded-xl">
-              <span className="text-[11px] font-semibold text-zinc-400 px-2">TF:</span>
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div className="flex items-center p-0.5 sm:p-1 bg-zinc-900 border border-zinc-800 rounded-xl overflow-x-auto max-w-[200px] sm:max-w-none">
+              <span className="text-[10px] sm:text-[11px] font-semibold text-zinc-400 px-1 sm:px-2">TF:</span>
               <div className="flex items-center gap-0.5">
-                {TIMEFRAMES.slice(0, 7).map((tf) => (
+                {TIMEFRAMES.slice(0, 6).map((tf) => (
                   <button
                     key={tf.value}
                     onClick={() => onTimeframeChange(tf.value)}
-                    className={`px-2 py-1 text-xs font-medium rounded-lg transition ${
+                    className={`min-w-[28px] sm:min-w-[32px] px-1.5 sm:px-2 py-0.5 sm:py-1 text-[10px] sm:text-xs font-medium rounded-lg transition ${
                       activeTimeframe === tf.value
                         ? 'bg-emerald-500 text-zinc-950 font-bold'
-                        : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800'
+                        : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 active:bg-zinc-800'
                     }`}
                   >
                     {tf.label}
@@ -224,20 +236,21 @@ export const SMICandleChart: React.FC<SMICandleChartProps> = ({
 
             <button
               onClick={onClose}
-              className="p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100 border border-zinc-800 transition"
+              className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100 border border-zinc-800 transition active:scale-95"
               title="Close chart"
+              aria-label="Close chart"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
           </div>
 
         </div>
 
-        {/* Hover Stats Bar */}
-        <div className="px-4 sm:px-6 py-2 bg-zinc-950/80 border-b border-zinc-800/80 flex flex-wrap items-center justify-between gap-4 text-xs font-mono">
+        {/* Hover Stats Bar (Scrollable / Wrap on mobile) */}
+        <div className="px-3 sm:px-6 py-1.5 sm:py-2 bg-zinc-950/80 border-b border-zinc-800/80 flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-xs font-mono overflow-x-auto no-scrollbar">
           {/* Price OHLC */}
           {currentHoverKline && (
-            <div className="flex items-center gap-3 text-zinc-400">
+            <div className="flex items-center gap-2 sm:gap-3 text-zinc-400 shrink-0">
               <span className="text-zinc-400">{formatTime(currentHoverKline.time)}</span>
               <span>O: <strong className="text-zinc-200">${formatPrice(currentHoverKline.open)}</strong></span>
               <span>H: <strong className="text-zinc-200">${formatPrice(currentHoverKline.high)}</strong></span>
@@ -248,27 +261,24 @@ export const SMICandleChart: React.FC<SMICandleChartProps> = ({
 
           {/* SMI Floating Candle Metrics */}
           {currentHoverSmi && (
-            <div className="flex items-center gap-3.5">
+            <div className="flex items-center gap-2 sm:gap-3.5 shrink-0">
               <span className="flex items-center gap-1">
                 <span className="w-2 h-2 rounded-full" style={{ backgroundColor: currentHoverSmi.isBull ? '#089981' : '#f23645' }} />
-                <span className="text-zinc-400">SMI Close:</span>
+                <span className="text-zinc-400">SMI:</span>
                 <strong className={currentHoverSmi.isBull ? 'text-emerald-400' : 'text-rose-400'}>
-                  {currentHoverSmi.cClose.toFixed(2)}
+                  {currentHoverSmi.cClose.toFixed(1)}
                 </strong>
               </span>
-              <span>Signal (cOpen): <strong className="text-zinc-200">{currentHoverSmi.cOpen.toFixed(2)}</strong></span>
-              <span>Spread: <strong className={currentHoverSmi.bodySpread >= 0 ? 'text-emerald-400' : 'text-rose-400'}>
-                {currentHoverSmi.bodySpread >= 0 ? '+' : ''}{currentHoverSmi.bodySpread.toFixed(2)}
-              </strong></span>
+              <span>Signal: <strong className="text-zinc-200">{currentHoverSmi.cOpen.toFixed(1)}</strong></span>
               <span>Gap: <strong className={currentHoverSmi.verticalGap > 0 ? 'text-emerald-400' : currentHoverSmi.verticalGap < 0 ? 'text-rose-400' : 'text-zinc-400'}>
-                {currentHoverSmi.verticalGap > 0 ? '+' : ''}{currentHoverSmi.verticalGap.toFixed(2)}
+                {currentHoverSmi.verticalGap > 0 ? '+' : ''}{currentHoverSmi.verticalGap.toFixed(1)}
               </strong></span>
             </div>
           )}
         </div>
 
         {/* Chart Canvas / SVG Container */}
-        <div ref={containerRef} className="flex-1 relative bg-zinc-950 p-2 overflow-hidden select-none">
+        <div ref={containerRef} className="flex-1 relative bg-zinc-950 p-1 sm:p-2 overflow-hidden select-none touch-none">
           {loading ? (
             <div className="absolute inset-0 flex items-center justify-center gap-2 text-zinc-400 text-sm">
               <RefreshCw className="w-5 h-5 animate-spin text-emerald-400" />
@@ -280,7 +290,9 @@ export const SMICandleChart: React.FC<SMICandleChartProps> = ({
               height={dimensions.height}
               onMouseMove={handleMouseMove}
               onMouseLeave={handleMouseLeave}
-              className="w-full h-full cursor-crosshair"
+              onTouchStart={handleTouchMove}
+              onTouchMove={handleTouchMove}
+              className="w-full h-full cursor-crosshair touch-none"
             >
               <defs>
                 <linearGradient id="bullGrad" x1="0" y1="0" x2="0" y2="1">

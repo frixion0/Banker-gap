@@ -47,10 +47,10 @@ export const RankFilters: React.FC<RankFiltersProps> = ({
   ];
 
   return (
-    <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+    <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-3 mb-3 sm:mb-4">
       
-      {/* Category Pills Tabs */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5 md:pb-0 scrollbar-thin">
+      {/* Category Pills Tabs (Smooth touch scroll) */}
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 no-scrollbar touch-pan-x max-w-full">
         {tabs.map((tab) => {
           const isActive = activeCategory === tab.id;
           const count = counts[tab.id] ?? 0;
@@ -59,15 +59,15 @@ export const RankFilters: React.FC<RankFiltersProps> = ({
               key={tab.id}
               id={`filter-tab-${tab.id.toLowerCase()}`}
               onClick={() => onSelectCategory(tab.id)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all border ${
+              className={`flex items-center gap-1.5 min-h-[34px] sm:min-h-[32px] px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all border shrink-0 active:scale-95 ${
                 isActive
                   ? 'bg-zinc-100 text-zinc-950 font-bold border-zinc-200 shadow-sm'
-                  : 'bg-zinc-900/80 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 border-zinc-800/80'
+                  : 'bg-zinc-900/80 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 border-zinc-800/80 active:bg-zinc-800'
               }`}
             >
               {tab.icon}
               <span>{tab.label}</span>
-              <span className={`text-[11px] px-1.5 py-0.2 rounded-full font-mono ${
+              <span className={`text-[10px] sm:text-[11px] px-1.5 py-0.2 rounded-full font-mono ${
                 isActive ? 'bg-zinc-300 text-zinc-950 font-semibold' : 'bg-zinc-800 text-zinc-400'
               }`}>
                 {count}
@@ -77,47 +77,49 @@ export const RankFilters: React.FC<RankFiltersProps> = ({
         })}
       </div>
 
-      {/* Right Filters: Volume threshold & Sort Field */}
-      <div className="flex items-center gap-2 self-end md:self-auto">
+      {/* Right Filters: Volume threshold & Sort Field (wraps cleanly on mobile) */}
+      <div className="flex items-center justify-between sm:justify-end gap-2 w-full md:w-auto shrink-0">
         
         {/* Min 24h Volume Filter */}
-        <div className="flex items-center bg-zinc-900/80 border border-zinc-800 rounded-xl px-2.5 py-1 text-xs text-zinc-300">
-          <SlidersHorizontal className="w-3 h-3 text-zinc-400 mr-1.5" />
-          <span className="text-[11px] text-zinc-400 mr-1">Vol:</span>
+        <div className="flex-1 sm:flex-initial flex items-center min-h-[34px] sm:min-h-[32px] bg-zinc-900/80 border border-zinc-800 rounded-xl px-2.5 py-1 text-xs text-zinc-300">
+          <SlidersHorizontal className="w-3 h-3 text-zinc-400 mr-1.5 shrink-0" />
+          <span className="text-[11px] text-zinc-400 mr-1 shrink-0">Vol:</span>
           <select
             id="select-min-volume"
             value={minVolume}
             onChange={(e) => onMinVolumeChange(Number(e.target.value))}
-            className="bg-transparent text-xs text-zinc-200 focus:outline-none cursor-pointer pr-1 font-mono"
+            className="w-full bg-transparent text-xs text-zinc-200 focus:outline-none cursor-pointer pr-1 font-mono"
+            aria-label="Filter minimum 24h volume"
           >
-            <option value={0} className="bg-zinc-900">All Volumes</option>
-            <option value={10000000} className="bg-zinc-900">&gt; $10M</option>
-            <option value={50000000} className="bg-zinc-900">&gt; $50M</option>
-            <option value={100000000} className="bg-zinc-900">&gt; $100M</option>
-            <option value={500000000} className="bg-zinc-900">&gt; $500M</option>
+            <option value={0} className="bg-zinc-900">All Vol</option>
+            <option value={10000000} className="bg-zinc-900">&gt;$10M</option>
+            <option value={50000000} className="bg-zinc-900">&gt;$50M</option>
+            <option value={100000000} className="bg-zinc-900">&gt;$100M</option>
+            <option value={500000000} className="bg-zinc-900">&gt;$500M</option>
           </select>
         </div>
 
         {/* Quick Sort Dropdown */}
-        <div className="flex items-center bg-zinc-900/80 border border-zinc-800 rounded-xl px-2.5 py-1 text-xs text-zinc-300">
-          <ArrowUpDown className="w-3 h-3 text-zinc-400 mr-1.5" />
-          <span className="text-[11px] text-zinc-400 mr-1">Sort:</span>
+        <div className="flex-1 sm:flex-initial flex items-center min-h-[34px] sm:min-h-[32px] bg-zinc-900/80 border border-zinc-800 rounded-xl px-2.5 py-1 text-xs text-zinc-300">
+          <ArrowUpDown className="w-3 h-3 text-zinc-400 mr-1.5 shrink-0" />
+          <span className="text-[11px] text-zinc-400 mr-1 shrink-0">Sort:</span>
           <select
             id="select-sort-field"
             value={sortField}
             onChange={(e) => onSortChange(e.target.value as SortField)}
-            className="bg-transparent text-xs text-zinc-200 focus:outline-none cursor-pointer pr-1"
+            className="w-full bg-transparent text-xs text-zinc-200 focus:outline-none cursor-pointer pr-1"
+            aria-label="Sort screener table"
           >
-            <option value="gapRank" className="bg-zinc-900">Rank: Candle Gap</option>
-            <option value="verticalGap" className="bg-zinc-900">Vertical Gap Value</option>
-            <option value="bodySpread" className="bg-zinc-900">Body Momentum Spread</option>
-            <option value="currentSMI" className="bg-zinc-900">SMI Level (0-100)</option>
-            <option value="smiDelta" className="bg-zinc-900">SMI Delta (Step)</option>
-            <option value="priceChangePercent24h" className="bg-zinc-900">24h Price Change %</option>
-            <option value="quoteVolume24h" className="bg-zinc-900">24h USDT Volume</option>
+            <option value="gapRank" className="bg-zinc-900">Gap Rank</option>
+            <option value="verticalGap" className="bg-zinc-900">Vertical Gap</option>
+            <option value="bodySpread" className="bg-zinc-900">Body Spread</option>
+            <option value="currentSMI" className="bg-zinc-900">SMI Level</option>
+            <option value="smiDelta" className="bg-zinc-900">SMI Delta</option>
+            <option value="priceChangePercent24h" className="bg-zinc-900">24h Change %</option>
+            <option value="quoteVolume24h" className="bg-zinc-900">24h Volume</option>
             <option value="lastPrice" className="bg-zinc-900">Price</option>
           </select>
-          <span className="text-[10px] text-zinc-400 font-mono ml-1">
+          <span className="text-[10px] text-zinc-400 font-mono ml-1 shrink-0">
             {sortDirection === 'desc' ? '▼' : '▲'}
           </span>
         </div>
