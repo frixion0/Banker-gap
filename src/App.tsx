@@ -18,7 +18,8 @@ import {
   ScreenerItem, 
   FilterCategory, 
   SortField, 
-  SortDirection 
+  SortDirection,
+  LayoutWidth
 } from './types';
 import { DEFAULT_SMI_CONFIG } from './utils/smiCalculator';
 import { fetchScreenerData } from './utils/cryptoApi';
@@ -26,6 +27,10 @@ import { fetchScreenerData } from './utils/cryptoApi';
 export default function App() {
   // Timeframe and configuration state
   const [timeframe, setTimeframe] = useState<Timeframe>('15m');
+  const [layoutWidth, setLayoutWidth] = useState<LayoutWidth>(() => {
+    const saved = localStorage.getItem('screener_layout_width');
+    return (saved as LayoutWidth) || 'wide';
+  });
   const [config, setConfig] = useState<SMIConfig>(() => {
     const saved = localStorage.getItem('smi_config');
     if (saved) {
@@ -76,6 +81,12 @@ export default function App() {
   const handleSaveConfig = (newConfig: SMIConfig) => {
     setConfig(newConfig);
     localStorage.setItem('smi_config', JSON.stringify(newConfig));
+  };
+
+  // Save layout width mode
+  const handleLayoutWidthChange = (mode: LayoutWidth) => {
+    setLayoutWidth(mode);
+    localStorage.setItem('screener_layout_width', mode);
   };
 
   // Main scan execution
@@ -257,6 +268,8 @@ export default function App() {
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         totalCount={items.length}
+        layoutWidth={layoutWidth}
+        onLayoutWidthChange={handleLayoutWidthChange}
       />
 
       {/* Top Ticker Tape (Top Gap Movers) */}
@@ -266,7 +279,13 @@ export default function App() {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5">
+      <main className={`flex-1 w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 transition-all duration-200 ${
+        layoutWidth === 'full' 
+          ? 'w-full px-4 sm:px-6' 
+          : layoutWidth === 'standard' 
+          ? 'max-w-7xl' 
+          : 'max-w-[1720px]'
+      }`}>
         
         {/* Top Summary Stats Bar */}
         <TopStatsBar
@@ -302,7 +321,13 @@ export default function App() {
 
       {/* Footer */}
       <footer className="border-t border-zinc-900 bg-zinc-950/80 py-4 px-4 sm:px-6 text-center text-xs text-zinc-400 font-mono">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+        <div className={`mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 ${
+          layoutWidth === 'full' 
+            ? 'w-full' 
+            : layoutWidth === 'standard' 
+            ? 'max-w-7xl' 
+            : 'max-w-[1720px]'
+        }`}>
           <span>Stochastic Momentum Index (Wickless Floating Candles) • Crypto Futures Screener</span>
           <div className="flex items-center gap-3">
             <button 

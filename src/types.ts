@@ -120,3 +120,5 @@ export type SortField =
   | 'symbol';
 
 export type SortDirection = 'asc' | 'desc';
+
+export type LayoutWidth = 'wide' | 'full' | 'standard';

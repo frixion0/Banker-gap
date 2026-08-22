@@ -115,14 +115,17 @@ export const ScreenerTable: React.FC<ScreenerTableProps> = ({
               </th>
 
               {/* SMI Sparkline Preview */}
-              <th className="py-3 px-3 text-center hidden md:table-cell">
-                <span>SMI Floating Candles (Recent)</span>
+              <th className="py-3.5 px-4 text-center hidden md:table-cell min-w-[180px]">
+                <div className="flex items-center justify-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>SMI Floating Candles (0–100)</span>
+                </div>
               </th>
 
               {/* Current SMI Level (0-100) */}
               <th 
                 onClick={() => onSortChange('currentSMI')}
-                className="py-3 px-3 text-right cursor-pointer group hover:text-zinc-200 transition"
+                className="py-3.5 px-4 text-right cursor-pointer group hover:text-zinc-200 transition"
               >
                 <div className="flex items-center justify-end gap-1">
                   <span>SMI Level (0-100)</span>
@@ -133,7 +136,7 @@ export const ScreenerTable: React.FC<ScreenerTableProps> = ({
               {/* Candle Difference / Gap Rank */}
               <th 
                 onClick={() => onSortChange('gapRank')}
-                className="py-3 px-4 text-right cursor-pointer group hover:text-zinc-200 transition"
+                className="py-3.5 px-4 text-right cursor-pointer group hover:text-zinc-200 transition min-w-[160px]"
               >
                 <div className="flex items-center justify-end gap-1">
                   <span className="text-emerald-400 font-semibold">Candle Gap (Rank)</span>
@@ -144,7 +147,7 @@ export const ScreenerTable: React.FC<ScreenerTableProps> = ({
               {/* Body Momentum Spread */}
               <th 
                 onClick={() => onSortChange('bodySpread')}
-                className="py-3 px-3 text-right cursor-pointer group hover:text-zinc-200 transition hidden lg:table-cell"
+                className="py-3.5 px-4 text-right cursor-pointer group hover:text-zinc-200 transition hidden lg:table-cell"
               >
                 <div className="flex items-center justify-end gap-1">
                   <span>Body Spread</span>
@@ -153,14 +156,14 @@ export const ScreenerTable: React.FC<ScreenerTableProps> = ({
               </th>
 
               {/* Technical Status */}
-              <th className="py-3 px-3 text-center hidden xl:table-cell">
+              <th className="py-3.5 px-4 text-center hidden xl:table-cell">
                 <span>SMI Signal State</span>
               </th>
 
               {/* 24h Volume */}
               <th 
                 onClick={() => onSortChange('quoteVolume24h')}
-                className="py-3 px-3 text-right cursor-pointer group hover:text-zinc-200 transition hidden sm:table-cell"
+                className="py-3.5 px-4 text-right cursor-pointer group hover:text-zinc-200 transition hidden sm:table-cell"
               >
                 <div className="flex items-center justify-end gap-1">
                   <span>24h Vol (USDT)</span>
@@ -169,7 +172,7 @@ export const ScreenerTable: React.FC<ScreenerTableProps> = ({
               </th>
 
               {/* Actions */}
-              <th className="py-3 px-3 sm:px-4 text-right">Chart</th>
+              <th className="py-3.5 px-4 text-right">Chart</th>
             </tr>
           </thead>
 
@@ -190,28 +193,28 @@ export const ScreenerTable: React.FC<ScreenerTableProps> = ({
                 <tr
                   key={item.symbol}
                   id={`row-${item.symbol.toLowerCase()}`}
-                  className="hover:bg-zinc-800/40 transition group cursor-pointer"
+                  className="hover:bg-zinc-800/50 transition group cursor-pointer"
                   onClick={() => onSelectTicker(item)}
                 >
                   
                   {/* Rank & Star */}
-                  <td className="py-3 px-3 sm:px-4 text-center font-mono text-zinc-500" onClick={(e) => e.stopPropagation()}>
+                  <td className="py-3.5 px-3 sm:px-4 text-center font-mono text-zinc-500" onClick={(e) => e.stopPropagation()}>
                     <div className="flex items-center justify-center gap-1.5">
                       <button
                         onClick={() => onToggleFavorite(item.symbol)}
                         className="text-zinc-600 hover:text-amber-400 transition"
                         title={isFav ? 'Remove from Watchlist' : 'Add to Watchlist'}
                       >
-                        <Star className={`w-3.5 h-3.5 ${isFav ? 'text-amber-400 fill-amber-400' : ''}`} />
+                        <Star className={`w-4 h-4 ${isFav ? 'text-amber-400 fill-amber-400' : ''}`} />
                       </button>
-                      <span className="text-xs text-zinc-400">{index + 1}</span>
+                      <span className="text-xs text-zinc-400 font-semibold">{index + 1}</span>
                     </div>
                   </td>
 
                   {/* Symbol & Base */}
-                  <td className="py-3 px-3 sm:px-4 font-sans">
-                    <div className="flex items-center gap-2">
-                      <div className={`w-7 h-7 rounded-lg flex items-center justify-center font-bold text-[11px] ${
+                  <td className="py-3.5 px-3 sm:px-4 font-sans">
+                    <div className="flex items-center gap-2.5">
+                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs shadow-sm ${
                         isSmiBull 
                           ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' 
                           : 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
@@ -219,9 +222,9 @@ export const ScreenerTable: React.FC<ScreenerTableProps> = ({
                         {item.baseAsset.slice(0, 3)}
                       </div>
                       <div>
-                        <div className="font-bold text-zinc-100 flex items-center gap-1 text-sm tracking-tight">
+                        <div className="font-bold text-zinc-100 flex items-center gap-1.5 text-[15px] tracking-tight">
                           {item.baseAsset}
-                          <span className="text-[10px] text-zinc-400 font-normal">USDT</span>
+                          <span className="text-[11px] text-zinc-400 font-normal">USDT</span>
                         </div>
                         <div className="text-[11px] text-zinc-400 font-mono">
                           Perp Future
@@ -231,35 +234,37 @@ export const ScreenerTable: React.FC<ScreenerTableProps> = ({
                   </td>
 
                   {/* Price & 24h % */}
-                  <td className="py-3 px-3 text-right">
-                    <div className="text-zinc-100 font-medium text-xs sm:text-sm">
+                  <td className="py-3.5 px-4 text-right">
+                    <div className="text-zinc-100 font-semibold text-sm sm:text-[15px]">
                       ${formatCurrency(item.lastPrice)}
                     </div>
-                    <div className={`inline-flex items-center gap-0.5 text-[11px] font-semibold ${
+                    <div className={`inline-flex items-center gap-0.5 text-xs font-bold ${
                       isPriceUp ? 'text-emerald-400' : 'text-rose-400'
                     }`}>
                       {isPriceUp ? '+' : ''}{item.priceChangePercent24h.toFixed(2)}%
                     </div>
                   </td>
 
-                  {/* SMI Sparkline Preview */}
-                  <td className="py-3 px-3 text-center hidden md:table-cell">
-                    <SMISparkline candles={item.sparkline} width={110} height={32} />
+                  {/* SMI Sparkline Preview (Expanded) */}
+                  <td className="py-3 px-4 text-center hidden md:table-cell">
+                    <div className="flex justify-center">
+                      <SMISparkline candles={item.sparkline} width={160} height={42} showLabels={true} />
+                    </div>
                   </td>
 
                   {/* Current SMI (0-100) */}
-                  <td className="py-3 px-3 text-right font-sans">
+                  <td className="py-3.5 px-4 text-right font-sans">
                     <div className="flex flex-col items-end">
                       <div className="flex items-center gap-1 font-mono">
-                        <span className={`text-sm font-bold ${
-                          isOverbought ? 'text-rose-400' : isOversold ? 'text-emerald-400' : 'text-zinc-200'
+                        <span className={`text-[15px] font-bold ${
+                          isOverbought ? 'text-rose-400' : isOversold ? 'text-emerald-400' : 'text-zinc-100'
                         }`}>
                           {item.currentSMI.toFixed(1)}
                         </span>
-                        <span className="text-[10px] text-zinc-400">/ 100</span>
+                        <span className="text-[11px] text-zinc-400">/ 100</span>
                       </div>
                       {/* Mini Bar */}
-                      <div className="w-16 bg-zinc-800 h-1.5 rounded-full overflow-hidden mt-1">
+                      <div className="w-20 bg-zinc-800/90 h-2 rounded-full overflow-hidden mt-1.5 border border-zinc-700/50">
                         <div 
                           className={`h-full rounded-full ${
                             isOverbought ? 'bg-rose-500' : isOversold ? 'bg-emerald-400' : 'bg-teal-500'
@@ -271,82 +276,82 @@ export const ScreenerTable: React.FC<ScreenerTableProps> = ({
                   </td>
 
                   {/* Candle Difference / Gap Ranking */}
-                  <td className="py-3 px-4 text-right">
+                  <td className="py-3.5 px-4 text-right">
                     <div className="flex flex-col items-end">
                       {isGapUp ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                          <ArrowUpRight className="w-3 h-3" />
+                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-sm">
+                          <ArrowUpRight className="w-3.5 h-3.5" />
                           +{item.gapRankScore > 0 ? item.gapRankScore.toFixed(2) : item.smiDelta.toFixed(2)}
-                          <span className="text-[9px] uppercase tracking-wider font-sans ml-0.5">Gap Up</span>
+                          <span className="text-[10px] uppercase tracking-wider font-sans ml-0.5">Gap Up</span>
                         </span>
                       ) : isGapDown ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">
-                          <ArrowDownRight className="w-3 h-3" />
+                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 shadow-sm">
+                          <ArrowDownRight className="w-3.5 h-3.5" />
                           {item.gapRankScore < 0 ? item.gapRankScore.toFixed(2) : `-${item.smiDelta.toFixed(2)}`}
-                          <span className="text-[9px] uppercase tracking-wider font-sans ml-0.5">Gap Down</span>
+                          <span className="text-[10px] uppercase tracking-wider font-sans ml-0.5">Gap Down</span>
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-zinc-800 text-zinc-300 border border-zinc-700">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-zinc-800 text-zinc-300 border border-zinc-700">
                           {item.smiDelta >= 0 ? `+${item.smiDelta.toFixed(2)}` : item.smiDelta.toFixed(2)}
-                          <span className="text-[9px] text-zinc-400 ml-0.5">Overlap</span>
+                          <span className="text-[10px] text-zinc-400 ml-0.5">Overlap</span>
                         </span>
                       )}
-                      <span className="text-[10px] text-zinc-400 font-mono mt-0.5">
+                      <span className="text-[11px] text-zinc-400 font-mono mt-1">
                         cOpen: {item.cOpen.toFixed(1)} → cClose: {item.cClose.toFixed(1)}
                       </span>
                     </div>
                   </td>
 
                   {/* Body Spread */}
-                  <td className="py-3 px-3 text-right hidden lg:table-cell">
-                    <div className={`font-bold text-xs ${isSmiBull ? 'text-emerald-400' : 'text-rose-400'}`}>
+                  <td className="py-3.5 px-4 text-right hidden lg:table-cell">
+                    <div className={`font-bold text-sm ${isSmiBull ? 'text-emerald-400' : 'text-rose-400'}`}>
                       {isSmiBull ? '+' : ''}{item.bodySpread.toFixed(2)}
                     </div>
-                    <div className="text-[10px] text-zinc-400">
+                    <div className="text-[11px] text-zinc-400">
                       {isSmiBull ? 'Bullish Body' : 'Bearish Body'}
                     </div>
                   </td>
 
                   {/* Signal Status Badge */}
-                  <td className="py-3 px-3 text-center hidden xl:table-cell font-sans">
+                  <td className="py-3.5 px-4 text-center hidden xl:table-cell font-sans">
                     {item.isCrossUp ? (
-                      <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-teal-500/20 text-teal-300 border border-teal-500/40">
+                      <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-teal-500/20 text-teal-300 border border-teal-500/40">
                         🚀 Bullish Cross
                       </span>
                     ) : item.isCrossDown ? (
-                      <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                      <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
                         ⚠️ Bearish Cross
                       </span>
                     ) : isOverbought ? (
-                      <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-rose-500/10 text-rose-400 border border-rose-500/20">
+                      <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30">
                         Overbought ({'>'}70)
                       </span>
                     ) : isOversold ? (
-                      <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                      <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
                         Oversold ({'<'}30)
                       </span>
                     ) : isSmiBull ? (
-                      <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                      <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                         Bull Momentum
                       </span>
                     ) : (
-                      <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-rose-500/10 text-rose-400 border border-rose-500/20">
+                      <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-rose-500/10 text-rose-400 border border-rose-500/20">
                         Bear Momentum
                       </span>
                     )}
                   </td>
 
                   {/* 24h Volume */}
-                  <td className="py-3 px-3 text-right hidden sm:table-cell text-zinc-300 font-mono">
+                  <td className="py-3.5 px-4 text-right hidden sm:table-cell text-zinc-300 font-mono font-medium text-xs sm:text-sm">
                     {formatVolume(item.quoteVolume24h)}
                   </td>
 
                   {/* Action */}
-                  <td className="py-3 px-3 sm:px-4 text-right" onClick={(e) => e.stopPropagation()}>
+                  <td className="py-3.5 px-3 sm:px-4 text-right" onClick={(e) => e.stopPropagation()}>
                     <button
                       id={`btn-chart-${item.symbol.toLowerCase()}`}
                       onClick={() => onSelectTicker(item)}
-                      className="p-1.5 rounded-lg bg-zinc-800 hover:bg-emerald-600 hover:text-white text-zinc-400 transition"
+                      className="p-2 rounded-xl bg-zinc-800 hover:bg-emerald-600 hover:text-white text-zinc-300 transition shadow-sm"
                       title="Open Interactive Chart & SMI Candles"
                     >
                       <BarChart2 className="w-4 h-4" />

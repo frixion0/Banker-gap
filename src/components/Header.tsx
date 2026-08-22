@@ -6,9 +6,12 @@ import {
   Radio,
   Clock,
   Sparkles,
-  Search
+  Search,
+  Maximize2,
+  Minimize2,
+  Monitor
 } from 'lucide-react';
-import { Timeframe, SMIConfig } from '../types';
+import { Timeframe, SMIConfig, LayoutWidth } from '../types';
 import { TIMEFRAMES } from '../utils/cryptoApi';
 
 interface HeaderProps {
@@ -25,6 +28,8 @@ interface HeaderProps {
   searchQuery: string;
   onSearchChange: (q: string) => void;
   totalCount: number;
+  layoutWidth: LayoutWidth;
+  onLayoutWidthChange: (mode: LayoutWidth) => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -41,10 +46,19 @@ export const Header: React.FC<HeaderProps> = ({
   searchQuery,
   onSearchChange,
   totalCount,
+  layoutWidth,
+  onLayoutWidthChange,
 }) => {
+  const containerClass = 
+    layoutWidth === 'full' 
+      ? 'w-full px-4 sm:px-6 py-3.5' 
+      : layoutWidth === 'standard' 
+      ? 'max-w-7xl mx-auto px-4 sm:px-6 py-3.5' 
+      : 'max-w-[1720px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-3.5';
+
   return (
     <header className="border-b border-zinc-800 bg-zinc-950/95 backdrop-blur-md sticky top-0 z-30">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5">
+      <div className={containerClass}>
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           
           {/* Brand & Indicator Title */}
@@ -128,6 +142,48 @@ export const Header: React.FC<HeaderProps> = ({
                   );
                 })}
               </div>
+            </div>
+
+            {/* Layout Width Mode Toggle (Expanded / Full / Standard) */}
+            <div className="hidden sm:flex items-center bg-zinc-900/90 border border-zinc-800 rounded-xl p-1 text-xs">
+              <button
+                id="btn-view-wide"
+                onClick={() => onLayoutWidthChange('wide')}
+                className={`px-2.5 py-1 rounded-lg flex items-center gap-1 text-xs transition ${
+                  layoutWidth === 'wide'
+                    ? 'bg-zinc-800 text-emerald-400 font-semibold shadow-sm'
+                    : 'text-zinc-400 hover:text-zinc-200'
+                }`}
+                title="Expanded Wide View (Recommended for widescreen)"
+              >
+                <Monitor className="w-3.5 h-3.5" />
+                <span className="hidden md:inline">Wide</span>
+              </button>
+              <button
+                id="btn-view-full"
+                onClick={() => onLayoutWidthChange('full')}
+                className={`px-2.5 py-1 rounded-lg flex items-center gap-1 text-xs transition ${
+                  layoutWidth === 'full'
+                    ? 'bg-zinc-800 text-emerald-400 font-semibold shadow-sm'
+                    : 'text-zinc-400 hover:text-zinc-200'
+                }`}
+                title="Full Screen Edge-to-Edge"
+              >
+                <Maximize2 className="w-3.5 h-3.5" />
+                <span className="hidden md:inline">Full</span>
+              </button>
+              <button
+                id="btn-view-standard"
+                onClick={() => onLayoutWidthChange('standard')}
+                className={`px-2.5 py-1 rounded-lg flex items-center gap-1 text-xs transition ${
+                  layoutWidth === 'standard'
+                    ? 'bg-zinc-800 text-emerald-400 font-semibold shadow-sm'
+                    : 'text-zinc-400 hover:text-zinc-200'
+                }`}
+                title="Compact Standard View"
+              >
+                <Minimize2 className="w-3.5 h-3.5" />
+              </button>
             </div>
 
             {/* Quick Param Badge / Config Trigger */}
