@@ -1,0 +1,6 @@
+{
+  "name": "Crypto Futures SMI Scanner",
+  "description": "Real-time Crypto Futures Screener with Stochastic Momentum Index (Wickless Floating Candles) gap up/down ranking, momentum spread, and timeframe selector.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
