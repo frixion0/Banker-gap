@@ -131,6 +131,36 @@ export async function runClientSideScan(
             else break;
           }
 
+          // Compute Gap Recency and Magnitude metrics across lookback window
+          let lastGapCandlesAgo = -1;
+          let lastGapType: 'GAP_UP' | 'GAP_DOWN' | 'OVERLAP' | 'NONE' = 'NONE';
+          let lastGapSize = 0;
+          let recentGapsCount = 0;
+
+          const len = smiCandles.length;
+          const maxLookback = Math.min(len, 35);
+          for (let s = len - 1; s >= Math.max(1, len - maxLookback); s--) {
+            const c = smiCandles[s];
+            const candlesAgo = (len - 1) - s;
+            const isGap = c.gapType === 'GAP_UP' || c.gapType === 'GAP_DOWN' || c.trueGapSize > 0.05;
+            if (isGap) {
+              recentGapsCount++;
+              if (lastGapCandlesAgo === -1) {
+                lastGapCandlesAgo = candlesAgo;
+                lastGapType = c.gapType;
+                lastGapSize = c.trueGapSize > 0 ? c.trueGapSize : Math.abs(c.verticalGap);
+              }
+            }
+          }
+
+          if (latestSMI.gapType === 'GAP_UP' || latestSMI.gapType === 'GAP_DOWN') {
+            lastGapCandlesAgo = 0;
+            lastGapType = latestSMI.gapType;
+            lastGapSize = latestSMI.trueGapSize > 0 ? latestSMI.trueGapSize : Math.abs(latestSMI.verticalGap);
+          }
+
+          const isFreshGap = lastGapCandlesAgo === 0;
+
           const sparkline = smiCandles.slice(-16);
           const priceSparkline = klines.slice(-16).map(k => k.close);
 
@@ -162,6 +192,11 @@ export async function runClientSideScan(
             isCrossUp,
             isCrossDown,
             consecutiveCandles: streak,
+            lastGapCandlesAgo,
+            lastGapType,
+            lastGapSize,
+            isFreshGap,
+            recentGapsCount,
             sparkline,
             priceSparkline,
             lastUpdated: now,
@@ -186,27 +221,44 @@ export async function runClientSideScan(
 }
 
 /**
- * Fetch detailed klines for chart
+ * Fetch detailed klines for chart (Supports both Crypto Futures & Indian NSE Stocks)
  */
 export async function fetchKlines(
   symbol: string,
   interval: Timeframe,
   limit: number = 100
 ): Promise<Kline[]> {
-  try {
-    const res = await fetch(`/api/futures/klines?symbol=${encodeURIComponent(symbol)}&interval=${encodeURIComponent(interval)}&limit=${limit}`);
-    if (res.ok) {
-      const data = await res.json();
-      if (data.success && Array.isArray(data.klines) && data.klines.length > 0) {
-        return data.klines;
+  const isNSE = !symbol.endsWith('USDT') && !symbol.endsWith('BUSD');
+
+  if (isNSE) {
+    try {
+      const res = await fetch(`/api/nse/klines?symbol=${encodeURIComponent(symbol)}&interval=${encodeURIComponent(interval)}&limit=${limit}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success && Array.isArray(data.klines) && data.klines.length > 0) {
+          return data.klines;
+        }
       }
+    } catch (e) {
+      console.warn('NSE kline fetch error, falling back:', e);
     }
-  } catch (e) {
-    // fallback below
+  } else {
+    try {
+      const res = await fetch(`/api/futures/klines?symbol=${encodeURIComponent(symbol)}&interval=${encodeURIComponent(interval)}&limit=${limit}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success && Array.isArray(data.klines) && data.klines.length > 0) {
+          return data.klines;
+        }
+      }
+    } catch (e) {
+      // fallback below
+    }
   }
 
   return fetchKlinesDirect(symbol, interval, limit);
 }
+
 
 export async function fetchKlinesDirect(
   symbol: string,
@@ -313,6 +365,34 @@ function getMockScreenerItems(interval: Timeframe, config: SMIConfig): ScreenerI
     const isCrossUp = prevSmiVal <= prevSignal && currentSMI > currentSignal;
     const isCrossDown = prevSmiVal >= prevSignal && currentSMI < currentSignal;
 
+    // Look back for gap recency
+    let lastGapCandlesAgo = -1;
+    let lastGapType: 'GAP_UP' | 'GAP_DOWN' | 'OVERLAP' | 'NONE' = 'NONE';
+    let lastGapSize = 0;
+    let recentGapsCount = 0;
+
+    const len = smiCandles.length;
+    for (let idx = len - 1; idx >= Math.max(1, len - 30); idx--) {
+      const c = smiCandles[idx];
+      const candlesAgo = (len - 1) - idx;
+      if (c.gapType === 'GAP_UP' || c.gapType === 'GAP_DOWN' || c.trueGapSize > 0.05) {
+        recentGapsCount++;
+        if (lastGapCandlesAgo === -1) {
+          lastGapCandlesAgo = candlesAgo;
+          lastGapType = c.gapType;
+          lastGapSize = c.trueGapSize > 0 ? c.trueGapSize : Math.abs(c.verticalGap);
+        }
+      }
+    }
+
+    if (latestSMI.gapType === 'GAP_UP' || latestSMI.gapType === 'GAP_DOWN') {
+      lastGapCandlesAgo = 0;
+      lastGapType = latestSMI.gapType;
+      lastGapSize = latestSMI.trueGapSize > 0 ? latestSMI.trueGapSize : Math.abs(latestSMI.verticalGap);
+    }
+
+    const isFreshGap = lastGapCandlesAgo === 0;
+
     return {
       symbol: s.symbol,
       baseAsset: s.symbol.replace('USDT', ''),
@@ -349,6 +429,11 @@ function getMockScreenerItems(interval: Timeframe, config: SMIConfig): ScreenerI
       isCrossUp,
       isCrossDown,
       consecutiveCandles: 3,
+      lastGapCandlesAgo,
+      lastGapType,
+      lastGapSize,
+      isFreshGap,
+      recentGapsCount,
       sparkline: smiCandles.slice(-16),
       priceSparkline: klines.slice(-16).map(k => k.close),
       lastUpdated: now,

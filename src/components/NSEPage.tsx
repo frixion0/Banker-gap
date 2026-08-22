@@ -1,0 +1,394 @@
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { 
+  Timeframe, 
+  SMIConfig, 
+  NSEItem, 
+  FilterCategory, 
+  SortField, 
+  SortDirection, 
+  GapFilterConfig, 
+  NSESector,
+  NSEIndexSummary,
+  NSEMarketStatus
+} from '../types';
+import { fetchNSEScreenerData } from '../utils/nseApi';
+import { NSEIndicesTape } from './NSEIndicesTape';
+import { NSESectorPills } from './NSESectorPills';
+import { NSEScreenerTable } from './NSEScreenerTable';
+import { RankFilters } from './RankFilters';
+import { TopStatsBar } from './TopStatsBar';
+import { RefreshCw, Search, ShieldCheck, Flame, Zap, Clock, ArrowUpRight, ArrowDownRight, Filter } from 'lucide-react';
+
+interface NSEPageProps {
+  timeframe: Timeframe;
+  config: SMIConfig;
+  onSelectTicker: (item: any) => void;
+  isConfigOpen: boolean;
+  onOpenConfig: () => void;
+  isPineGuideOpen: boolean;
+  onOpenPineGuide: () => void;
+}
+
+export const NSEPage: React.FC<NSEPageProps> = ({
+  timeframe,
+  config,
+  onSelectTicker,
+}) => {
+  // Sector and data state
+  const [activeSector, setActiveSector] = useState<NSESector>('ALL');
+  const [items, setItems] = useState<NSEItem[]>([]);
+  const [indices, setIndices] = useState<NSEIndexSummary[]>([]);
+  const [marketStatus, setMarketStatus] = useState<NSEMarketStatus | null>(null);
+  const [isScanning, setIsScanning] = useState(true);
+  const [lastUpdated, setLastUpdated] = useState<number | null>(null);
+  const [autoRefreshInterval, setAutoRefreshInterval] = useState<number>(10);
+
+  // Strategy Filtering & Sorting state
+  const [activeCategory, setActiveCategory] = useState<FilterCategory>('ALL');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sortField, setSortField] = useState<SortField>('gapRank');
+  const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
+
+  // Dedicated Gap Recency & Magnitude filters
+  const [gapFilter, setGapFilter] = useState<GapFilterConfig>({
+    freshOnly: false,
+    maxCandlesAgo: null,
+    minGapSize: 0,
+    gapDirection: 'ALL',
+  });
+
+  // Watchlist favorites for Indian Stocks
+  const [favorites, setFavorites] = useState<string[]>(() => {
+    const saved = localStorage.getItem('nse_smi_favorites');
+    if (saved) {
+      try { return JSON.parse(saved); } catch (e) {}
+    }
+    return ['NIFTY 50', 'BANKNIFTY', 'RELIANCE', 'HDFCBANK', 'TCS', 'TATAMOTORS', 'INFY'];
+  });
+
+  const toggleFavorite = useCallback((symbol: string) => {
+    setFavorites((prev) => {
+      const next = prev.includes(symbol)
+        ? prev.filter((s) => s !== symbol)
+        : [...prev, symbol];
+      localStorage.setItem('nse_smi_favorites', JSON.stringify(next));
+      return next;
+    });
+  }, []);
+
+  // Fetch NSE Screener Data
+  const loadData = useCallback(async () => {
+    setIsScanning(true);
+    try {
+      const data = await fetchNSEScreenerData(timeframe, config, activeSector);
+      setItems(data.items);
+      if (data.indices) setIndices(data.indices);
+      if (data.marketStatus) setMarketStatus(data.marketStatus);
+      setLastUpdated(Date.now());
+    } catch (err) {
+      console.error('Failed to load NSE screener data:', err);
+    } finally {
+      setIsScanning(false);
+    }
+  }, [timeframe, config, activeSector]);
+
+  // Initial and reactive load
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  // Auto-refresh interval
+  useEffect(() => {
+    if (autoRefreshInterval <= 0) return;
+    const timer = setInterval(() => {
+      loadData();
+    }, autoRefreshInterval * 1000);
+    return () => clearInterval(timer);
+  }, [autoRefreshInterval, loadData]);
+
+  // Sector counts
+  const sectorCounts = useMemo(() => {
+    const counts: Record<NSESector, number> = {
+      ALL: items.length,
+      NIFTY50: 0,
+      BANKNIFTY: 0,
+      FINANCIAL: 0,
+      IT: 0,
+      AUTO: 0,
+      METALS: 0,
+      ENERGY: 0,
+      PHARMA: 0,
+      FMCG: 0,
+      INDICES: 0,
+    };
+
+    items.forEach((item) => {
+      if (item.segment === 'NIFTY50' || item.symbol === 'NIFTY 50') counts.NIFTY50++;
+      if (item.segment === 'BANKNIFTY' || item.symbol === 'BANKNIFTY') counts.BANKNIFTY++;
+      if (item.sector === 'Financials' || item.sector === 'Banking') counts.FINANCIAL++;
+      if (item.sector === 'IT') counts.IT++;
+      if (item.sector === 'Auto') counts.AUTO++;
+      if (item.sector === 'Metals') counts.METALS++;
+      if (item.sector === 'Energy') counts.ENERGY++;
+      if (item.sector === 'Pharma') counts.PHARMA++;
+      if (item.sector === 'FMCG' || item.sector === 'Retail') counts.FMCG++;
+      if (item.isIndex) counts.INDICES++;
+    });
+
+    return counts;
+  }, [items]);
+
+  // Strategy Filter Categories Counts
+  const counts = useMemo(() => {
+    return {
+      ALL: items.length,
+      TOP_GAINERS: items.filter((i) => (i.priceChangePercent24h ?? i.spotTodayChangePct ?? 0) > 0).length,
+      TOP_LOSERS: items.filter((i) => (i.priceChangePercent24h ?? i.spotTodayChangePct ?? 0) < 0).length,
+      LONG_BUILDUP: items.filter((i) => i.buildup === 'Long Buildup' || ((i.priceChangePercent24h ?? 0) > 0 && (i.oiChangePct ?? 0) > 0)).length,
+      SHORT_BUILDUP: items.filter((i) => i.buildup === 'Short Buildup' || ((i.priceChangePercent24h ?? 0) < 0 && (i.oiChangePct ?? 0) > 0)).length,
+      FRESH_GAP: items.filter(i => i.isFreshGap).length,
+      GAP_UP: items.filter((i) => i.gapType === 'GAP_UP' || i.verticalGap > 0).length,
+      GAP_DOWN: items.filter((i) => i.gapType === 'GAP_DOWN' || i.verticalGap < 0).length,
+      BULL_SPREAD: items.filter((i) => i.bodySpread > 0).length,
+      BEAR_SPREAD: items.filter((i) => i.bodySpread < 0).length,
+      CROSS_UP: items.filter((i) => i.isCrossUp).length,
+      CROSS_DOWN: items.filter((i) => i.isCrossDown).length,
+      OVERBOUGHT: items.filter((i) => i.isOverbought).length,
+      OVERSOLD: items.filter((i) => i.isOversold).length,
+      FAVORITES: items.filter((i) => favorites.includes(i.symbol)).length,
+    };
+  }, [items, favorites]);
+
+  // Filtered & Sorted Items
+  const filteredItems = useMemo(() => {
+    let result = [...items];
+
+    // Search query
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase().trim();
+      result = result.filter(
+        (i) =>
+          i.symbol.toLowerCase().includes(q) ||
+          i.companyName.toLowerCase().includes(q) ||
+          i.sector.toLowerCase().includes(q)
+      );
+    }
+
+    // Category filter
+    switch (activeCategory) {
+      case 'TOP_GAINERS':
+        result = result.filter((i) => (i.priceChangePercent24h ?? i.spotTodayChangePct ?? 0) > 0);
+        break;
+      case 'TOP_LOSERS':
+        result = result.filter((i) => (i.priceChangePercent24h ?? i.spotTodayChangePct ?? 0) < 0);
+        break;
+      case 'LONG_BUILDUP':
+        result = result.filter((i) => i.buildup === 'Long Buildup' || ((i.priceChangePercent24h ?? 0) > 0 && (i.oiChangePct ?? 0) > 0));
+        break;
+      case 'SHORT_BUILDUP':
+        result = result.filter((i) => i.buildup === 'Short Buildup' || ((i.priceChangePercent24h ?? 0) < 0 && (i.oiChangePct ?? 0) > 0));
+        break;
+      case 'FRESH_GAP':
+        result = result.filter((i) => i.isFreshGap);
+        break;
+      case 'GAP_UP':
+        result = result.filter((i) => i.gapType === 'GAP_UP' || i.verticalGap > 0);
+        break;
+      case 'GAP_DOWN':
+        result = result.filter((i) => i.gapType === 'GAP_DOWN' || i.verticalGap < 0);
+        break;
+      case 'BULL_SPREAD':
+        result = result.filter((i) => i.bodySpread > 0);
+        break;
+      case 'BEAR_SPREAD':
+        result = result.filter((i) => i.bodySpread < 0);
+        break;
+      case 'CROSS_UP':
+        result = result.filter((i) => i.isCrossUp);
+        break;
+      case 'CROSS_DOWN':
+        result = result.filter((i) => i.isCrossDown);
+        break;
+      case 'OVERBOUGHT':
+        result = result.filter((i) => i.isOverbought);
+        break;
+      case 'OVERSOLD':
+        result = result.filter((i) => i.isOversold);
+        break;
+      case 'FAVORITES':
+        result = result.filter((i) => favorites.includes(i.symbol));
+        break;
+      default:
+        break;
+    }
+
+    // Dedicated Gap Recency & Magnitude Filtering
+    if (gapFilter.freshOnly) {
+      result = result.filter((i) => i.isFreshGap);
+    }
+
+    if (gapFilter.maxCandlesAgo !== null) {
+      result = result.filter(
+        (i) => i.lastGapCandlesAgo >= 0 && i.lastGapCandlesAgo <= (gapFilter.maxCandlesAgo as number)
+      );
+    }
+
+    if (gapFilter.minGapSize > 0) {
+      result = result.filter((i) => {
+        const gapMagnitude = i.lastGapSize > 0 ? i.lastGapSize : Math.abs(i.verticalGap);
+        return gapMagnitude >= gapFilter.minGapSize;
+      });
+    }
+
+    if (gapFilter.gapDirection === 'GAP_UP') {
+      result = result.filter((i) => i.gapType === 'GAP_UP' || i.verticalGap > 0 || i.lastGapType === 'GAP_UP');
+    } else if (gapFilter.gapDirection === 'GAP_DOWN') {
+      result = result.filter((i) => i.gapType === 'GAP_DOWN' || i.verticalGap < 0 || i.lastGapType === 'GAP_DOWN');
+    }
+
+    // Sort result
+    result.sort((a, b) => {
+      let valA: number = 0;
+      let valB: number = 0;
+
+      switch (sortField) {
+        case 'gapRank':
+          valA = a.gapRankScore;
+          valB = b.gapRankScore;
+          break;
+        case 'lastGapCandlesAgo':
+          valA = a.lastGapCandlesAgo === -1 ? 999 : a.lastGapCandlesAgo;
+          valB = b.lastGapCandlesAgo === -1 ? 999 : b.lastGapCandlesAgo;
+          break;
+        case 'lastGapSize':
+          valA = a.lastGapSize;
+          valB = b.lastGapSize;
+          break;
+        case 'verticalGap':
+          valA = a.verticalGap;
+          valB = b.verticalGap;
+          break;
+        case 'candleGap':
+          valA = a.candleGap;
+          valB = b.candleGap;
+          break;
+        case 'bodySpread':
+          valA = a.bodySpread;
+          valB = b.bodySpread;
+          break;
+        case 'currentSMI':
+          valA = a.currentSMI;
+          valB = b.currentSMI;
+          break;
+        case 'smiDelta':
+          valA = a.smiDelta;
+          valB = b.smiDelta;
+          break;
+        case 'priceChangePercent24h':
+          valA = a.priceChangePercent24h;
+          valB = b.priceChangePercent24h;
+          break;
+        case 'quoteVolume24h':
+          valA = a.turnoverCr;
+          valB = b.turnoverCr;
+          break;
+        case 'lastPrice':
+          valA = a.lastPrice;
+          valB = b.lastPrice;
+          break;
+        case 'symbol':
+          return sortDirection === 'asc'
+            ? a.symbol.localeCompare(b.symbol)
+            : b.symbol.localeCompare(a.symbol);
+        default:
+          valA = a.gapRankScore;
+          valB = b.gapRankScore;
+      }
+
+      if (sortDirection === 'asc') {
+        return valA - valB;
+      } else {
+        return valB - valA;
+      }
+    });
+
+    return result;
+  }, [items, searchQuery, activeCategory, gapFilter, sortField, sortDirection, favorites]);
+
+  const handleSortChange = (field: SortField) => {
+    if (sortField === field) {
+      setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setSortField(field);
+      setSortDirection('desc');
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-4 pb-16">
+      {/* 1. Live Indian Indices Tape */}
+      <NSEIndicesTape
+        indices={indices}
+        marketStatus={marketStatus}
+        selectedSymbol={null}
+        onSelectIndex={(sym) => {
+          const match = items.find((i) => i.symbol === sym);
+          if (match) onSelectTicker(match);
+        }}
+      />
+
+      {/* 2. Top Strategic Stats Summary Bar */}
+      <TopStatsBar
+        items={items}
+        onSelectTicker={onSelectTicker}
+        onFilterCategory={setActiveCategory}
+      />
+
+      {/* 3. Sector & Segment Selector Pills */}
+      <div className="bg-zinc-900/50 border border-zinc-800/80 rounded-2xl p-2.5 sm:p-3 shadow-inner">
+        <div className="flex items-center justify-between gap-2 mb-1.5 px-1">
+          <span className="text-xs font-bold text-zinc-300 uppercase tracking-wider">
+            Indian Market Segments & Sectors (NSE / BSE F&O)
+          </span>
+          <span className="text-[11px] text-zinc-400 font-mono">
+            {sectorCounts[activeSector]} instruments in view
+          </span>
+        </div>
+        <NSESectorPills
+          activeSector={activeSector}
+          onSectorChange={setActiveSector}
+          sectorCounts={sectorCounts}
+        />
+      </div>
+
+      {/* 4. Strategy & Gap Recency Filter Toolbar */}
+      <RankFilters
+        activeCategory={activeCategory}
+        onCategoryChange={setActiveCategory}
+        counts={counts}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        sortField={sortField}
+        sortDirection={sortDirection}
+        onSortChange={handleSortChange}
+        minVolume={0}
+        onMinVolumeChange={() => {}}
+        gapFilter={gapFilter}
+        onGapFilterChange={setGapFilter}
+        freshGapsCount={counts.FRESH_GAP}
+      />
+
+      {/* 5. Main Indian Market Screener Table */}
+      <NSEScreenerTable
+        items={filteredItems}
+        favorites={favorites}
+        onToggleFavorite={toggleFavorite}
+        onSelectTicker={onSelectTicker}
+        sortField={sortField}
+        sortDirection={sortDirection}
+        onSortChange={handleSortChange}
+        isScanning={isScanning}
+      />
+    </div>
+  );
+};

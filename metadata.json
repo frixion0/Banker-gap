@@ -1,6 +1,7 @@
 {
   "name": "Crypto Futures SMI Scanner",
-  "description": "Real-time Crypto Futures Screener with Stochastic Momentum Index (Wickless Floating Candles) gap up/down ranking, momentum spread, and timeframe selector.",
+  "description": "Multi-market Stochastic Momentum Index (Wickless Floating Candles) screener for Crypto Futures (USDⓈ-M) and Indian Stock Market Equities & F&O (NSE/BSE). Features real-time gap up/down ranking, fresh gap detection, customizable candle recency & min gap thresholds, and interactive Pine Script v6 charts.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
+

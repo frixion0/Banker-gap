@@ -12,7 +12,9 @@ import {
   Layers,
   BarChart2,
   LayoutGrid,
-  List
+  List,
+  Zap,
+  Clock
 } from 'lucide-react';
 import { ScreenerItem, SortField, SortDirection } from '../types';
 import { SMISparkline } from './SMISparkline';
@@ -204,23 +206,43 @@ export const ScreenerTable: React.FC<ScreenerTableProps> = ({
                 {/* Card Bottom: Gap Rank Badge & Action */}
                 <div className="flex items-center justify-between gap-2 pt-1">
                   <div>
-                    {isGapUp ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                        <ArrowUpRight className="w-3.5 h-3.5" />
-                        +{item.gapRankScore > 0 ? item.gapRankScore.toFixed(2) : item.smiDelta.toFixed(2)} Gap Up
-                      </span>
-                    ) : isGapDown ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">
-                        <ArrowDownRight className="w-3.5 h-3.5" />
-                        {item.gapRankScore < 0 ? item.gapRankScore.toFixed(2) : `-${item.smiDelta.toFixed(2)}`} Gap Down
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-zinc-800 text-zinc-300 border border-zinc-700">
-                        {item.smiDelta >= 0 ? `+${item.smiDelta.toFixed(1)}` : item.smiDelta.toFixed(1)} Overlap
-                      </span>
-                    )}
-                    <div className="text-[10px] text-zinc-500 font-mono mt-0.5">
-                      Vol: {formatVolume(item.quoteVolume24h)}
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      {item.isFreshGap && (
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-400 text-zinc-950 shadow-sm animate-pulse">
+                          <Zap className="w-2.5 h-2.5 fill-zinc-950" />
+                          FRESH
+                        </span>
+                      )}
+                      
+                      {isGapUp ? (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                          <ArrowUpRight className="w-3.5 h-3.5" />
+                          +{item.gapRankScore > 0 ? item.gapRankScore.toFixed(2) : item.smiDelta.toFixed(2)} Gap Up
+                        </span>
+                      ) : isGapDown ? (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                          <ArrowDownRight className="w-3.5 h-3.5" />
+                          {item.gapRankScore < 0 ? item.gapRankScore.toFixed(2) : `-${item.smiDelta.toFixed(2)}`} Gap Down
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-zinc-800 text-zinc-300 border border-zinc-700">
+                          {item.smiDelta >= 0 ? `+${item.smiDelta.toFixed(1)}` : item.smiDelta.toFixed(1)} Overlap
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Gap Recency info */}
+                    <div className="flex items-center gap-2 text-[10px] text-zinc-400 font-mono mt-1">
+                      {item.lastGapCandlesAgo >= 0 ? (
+                        <span className="flex items-center gap-1 text-zinc-300">
+                          <Clock className="w-3 h-3 text-zinc-400" />
+                          {item.lastGapCandlesAgo === 0 ? '0 bars ago (Active)' : `${item.lastGapCandlesAgo} bar${item.lastGapCandlesAgo > 1 ? 's' : ''} ago`} ({item.lastGapSize.toFixed(1)} pt)
+                        </span>
+                      ) : (
+                        <span>No gap in 30 bars</span>
+                      )}
+                      <span>•</span>
+                      <span>Vol: {formatVolume(item.quoteVolume24h)}</span>
                     </div>
                   </div>
 
@@ -229,7 +251,7 @@ export const ScreenerTable: React.FC<ScreenerTableProps> = ({
                       e.stopPropagation();
                       onSelectTicker(item);
                     }}
-                    className="min-h-[36px] px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-emerald-600 hover:text-white text-zinc-300 transition text-xs font-medium flex items-center gap-1.5 active:scale-95 shadow-sm"
+                    className="min-h-[36px] px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-emerald-600 hover:text-white text-zinc-300 transition text-xs font-medium flex items-center gap-1.5 active:scale-95 shadow-sm shrink-0"
                   >
                     <BarChart2 className="w-3.5 h-3.5" />
                     <span>Chart</span>
@@ -442,27 +464,43 @@ export const ScreenerTable: React.FC<ScreenerTableProps> = ({
                     {/* Candle Difference / Gap Ranking */}
                     <td className="py-3.5 px-4 text-right">
                       <div className="flex flex-col items-end">
-                        {isGapUp ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-sm">
-                            <ArrowUpRight className="w-3.5 h-3.5" />
-                            +{item.gapRankScore > 0 ? item.gapRankScore.toFixed(2) : item.smiDelta.toFixed(2)}
-                            <span className="text-[9px] sm:text-[10px] uppercase tracking-wider font-sans ml-0.5">Gap Up</span>
-                          </span>
-                        ) : isGapDown ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 shadow-sm">
-                            <ArrowDownRight className="w-3.5 h-3.5" />
-                            {item.gapRankScore < 0 ? item.gapRankScore.toFixed(2) : `-${item.smiDelta.toFixed(2)}`}
-                            <span className="text-[9px] sm:text-[10px] uppercase tracking-wider font-sans ml-0.5">Gap Down</span>
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] sm:text-xs font-medium bg-zinc-800 text-zinc-300 border border-zinc-700">
-                            {item.smiDelta >= 0 ? `+${item.smiDelta.toFixed(1)}` : item.smiDelta.toFixed(1)}
-                            <span className="text-[9px] sm:text-[10px] text-zinc-400 ml-0.5">Overlap</span>
-                          </span>
-                        )}
-                        <span className="text-[10px] text-zinc-400 font-mono mt-1">
-                          cOpen: {item.cOpen.toFixed(1)} → cClose: {item.cClose.toFixed(1)}
-                        </span>
+                        <div className="flex items-center gap-1.5 justify-end flex-wrap">
+                          {item.isFreshGap && (
+                            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-400 text-zinc-950 shadow-sm animate-pulse">
+                              <Zap className="w-2.5 h-2.5 fill-zinc-950" />
+                              FRESH
+                            </span>
+                          )}
+
+                          {isGapUp ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-sm">
+                              <ArrowUpRight className="w-3.5 h-3.5" />
+                              +{item.gapRankScore > 0 ? item.gapRankScore.toFixed(2) : item.smiDelta.toFixed(2)}
+                              <span className="text-[9px] sm:text-[10px] uppercase tracking-wider font-sans ml-0.5">Gap Up</span>
+                            </span>
+                          ) : isGapDown ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 shadow-sm">
+                              <ArrowDownRight className="w-3.5 h-3.5" />
+                              {item.gapRankScore < 0 ? item.gapRankScore.toFixed(2) : `-${item.smiDelta.toFixed(2)}`}
+                              <span className="text-[9px] sm:text-[10px] uppercase tracking-wider font-sans ml-0.5">Gap Down</span>
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] sm:text-xs font-medium bg-zinc-800 text-zinc-300 border border-zinc-700">
+                              {item.smiDelta >= 0 ? `+${item.smiDelta.toFixed(1)}` : item.smiDelta.toFixed(1)}
+                              <span className="text-[9px] sm:text-[10px] text-zinc-400 ml-0.5">Overlap</span>
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Gap recency and candle values */}
+                        <div className="flex items-center gap-1 text-[10px] font-mono mt-1 text-zinc-400">
+                          {item.lastGapCandlesAgo >= 0 && (
+                            <span className="text-zinc-300 font-medium">
+                              {item.lastGapCandlesAgo === 0 ? '0b ago (Active)' : `${item.lastGapCandlesAgo}b ago`} ({item.lastGapSize.toFixed(1)} pt) •
+                            </span>
+                          )}
+                          <span>cO: {item.cOpen.toFixed(1)} → cC: {item.cClose.toFixed(1)}</span>
+                        </div>
                       </div>
                     </td>
 

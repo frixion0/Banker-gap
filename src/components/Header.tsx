@@ -9,12 +9,17 @@ import {
   Search,
   Maximize2,
   Minimize2,
-  Monitor
+  Monitor,
+  Flame,
+  Globe2,
+  TrendingUp
 } from 'lucide-react';
-import { Timeframe, SMIConfig, LayoutWidth } from '../types';
+import { Timeframe, SMIConfig, LayoutWidth, MarketMode } from '../types';
 import { TIMEFRAMES } from '../utils/cryptoApi';
 
 interface HeaderProps {
+  marketMode: MarketMode;
+  onMarketModeChange: (mode: MarketMode) => void;
   timeframe: Timeframe;
   onTimeframeChange: (tf: Timeframe) => void;
   config: SMIConfig;
@@ -33,6 +38,8 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({
+  marketMode,
+  onMarketModeChange,
   timeframe,
   onTimeframeChange,
   config,
@@ -56,35 +63,49 @@ export const Header: React.FC<HeaderProps> = ({
       ? 'max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-3.5' 
       : 'max-w-[1720px] w-full mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-3.5';
 
+  const isNSE = marketMode === 'NSE';
+
   return (
     <header className="border-b border-zinc-800 bg-zinc-950/95 backdrop-blur-md sticky top-0 z-30">
       <div className={containerClass}>
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 sm:gap-4">
           
-          {/* Brand & Indicator Title */}
+          {/* Brand & Market Switcher */}
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-emerald-500/20 to-teal-500/10 border border-emerald-500/30 flex items-center justify-center shadow-inner shrink-0">
-                <Radio className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400 animate-pulse" />
+            <div className="flex items-center gap-3 min-w-0">
+              <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center shadow-inner shrink-0 ${
+                isNSE
+                  ? 'bg-gradient-to-br from-blue-500/20 via-emerald-500/10 to-amber-500/20 border-emerald-500/30'
+                  : 'bg-gradient-to-br from-emerald-500/20 to-teal-500/10 border-emerald-500/30'
+              }`}>
+                {isNSE ? (
+                  <span className="text-base sm:text-lg">🇮🇳</span>
+                ) : (
+                  <Radio className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400 animate-pulse" />
+                )}
               </div>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                   <h1 className="text-sm sm:text-base md:text-lg font-bold text-zinc-100 tracking-tight truncate">
-                    Crypto Futures SMI Screener
+                    {isNSE ? 'Indian Equities & F&O SMI Screener' : 'Crypto Futures SMI Screener'}
                   </h1>
-                  <span className="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap">
-                    Wickless Floating Candles
+                  <span className={`inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded text-[10px] sm:text-[11px] font-medium whitespace-nowrap border ${
+                    isNSE
+                      ? 'bg-blue-500/10 text-blue-300 border-blue-500/20'
+                      : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+                  }`}>
+                    {isNSE ? 'NSE / BSE Derivatives' : 'Wickless Floating Candles'}
                   </span>
                 </div>
                 <p className="text-[11px] sm:text-xs text-zinc-400 flex items-center gap-1.5 sm:gap-2 truncate">
-                  <span>Pine Script® v6</span>
+                  <span>Pine Script® v6 Floating Gaps</span>
                   <span className="text-zinc-600">•</span>
-                  <span className="truncate">Candle Gap Up & Down</span>
+                  <span className="truncate">{isNSE ? 'Nifty 50, Bank Nifty & Top F&O Stocks' : 'USDⓈ-M Perpetual Futures'}</span>
                 </p>
               </div>
             </div>
 
-            {/* Mobile quick actions (44px min touch target on mobile) */}
+            {/* Mobile quick actions */}
             <div className="flex items-center gap-1.5 lg:hidden shrink-0">
               <button
                 id="btn-pine-guide-mobile"
@@ -120,7 +141,35 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Timeframe & Controls Toolbar */}
           <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2 sm:gap-3">
             
-            {/* Timeframe Selector Pills with smooth horizontal scrolling on mobile */}
+            {/* Primary Market Switcher Tabs */}
+            <div className="flex items-center p-1 bg-zinc-900 border border-zinc-800 rounded-xl">
+              <button
+                id="btn-switch-crypto"
+                onClick={() => onMarketModeChange('CRYPTO')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                  marketMode === 'CRYPTO'
+                    ? 'bg-emerald-500 text-zinc-950 shadow-sm'
+                    : 'text-zinc-400 hover:text-zinc-200'
+                }`}
+              >
+                <span>⚡</span>
+                <span className="hidden xs:inline">Crypto Futures</span>
+              </button>
+              <button
+                id="btn-switch-nse"
+                onClick={() => onMarketModeChange('NSE')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                  marketMode === 'NSE'
+                    ? 'bg-blue-600 text-white shadow-sm'
+                    : 'text-zinc-400 hover:text-zinc-200'
+                }`}
+              >
+                <span>🇮🇳</span>
+                <span>Indian Stocks (NSE)</span>
+              </button>
+            </div>
+
+            {/* Timeframe Selector Pills */}
             <div className="flex items-center p-1 bg-zinc-900/90 border border-zinc-800 rounded-xl overflow-x-auto max-w-full no-scrollbar">
               <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-zinc-400 px-1.5 sm:px-2 flex items-center gap-1 shrink-0">
                 <Clock className="w-3 h-3 text-zinc-400" />
@@ -136,7 +185,7 @@ export const Header: React.FC<HeaderProps> = ({
                       onClick={() => onTimeframeChange(tf.value)}
                       className={`min-w-[32px] sm:min-w-[36px] min-h-[30px] sm:min-h-[32px] px-2 sm:px-2.5 py-1 text-xs font-medium rounded-lg transition-all flex items-center justify-center ${
                         isActive
-                          ? 'bg-emerald-500 text-zinc-950 font-bold shadow-sm'
+                          ? isNSE ? 'bg-blue-500 text-white font-bold shadow-sm' : 'bg-emerald-500 text-zinc-950 font-bold shadow-sm'
                           : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60 active:bg-zinc-800'
                       }`}
                     >
@@ -236,7 +285,11 @@ export const Header: React.FC<HeaderProps> = ({
               id="btn-manual-refresh"
               onClick={onRefresh}
               disabled={isScanning}
-              className="hidden lg:flex items-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-zinc-950 font-semibold text-xs transition shadow-sm disabled:opacity-50"
+              className={`hidden lg:flex items-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-xl font-semibold text-xs transition shadow-sm disabled:opacity-50 ${
+                isNSE 
+                  ? 'bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white'
+                  : 'bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-zinc-950'
+              }`}
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isScanning ? 'animate-spin' : ''}`} />
               <span>{isScanning ? 'Scanning...' : 'Scan Now'}</span>
@@ -253,7 +306,7 @@ export const Header: React.FC<HeaderProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search crypto futures (e.g., BTC, SOL, DOGE, ETH)..."
+              placeholder={isNSE ? "Search Indian stocks & F&O (e.g. RELIANCE, NIFTY, TCS, HDFC)..." : "Search crypto futures (e.g., BTC, SOL, DOGE, ETH)..."}
               className="w-full pl-9 pr-8 py-2 sm:py-1.5 bg-zinc-900/70 hover:bg-zinc-900 focus:bg-zinc-900 border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs sm:text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none transition min-h-[38px] sm:min-h-0"
             />
             {searchQuery && (
@@ -269,10 +322,10 @@ export const Header: React.FC<HeaderProps> = ({
 
           <div className="flex items-center justify-between sm:justify-end gap-3 text-[11px] sm:text-xs text-zinc-400">
             <div className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span className="text-zinc-300 font-medium">{totalCount} Pairs</span>
+              <span className={`w-2 h-2 rounded-full animate-pulse ${isNSE ? 'bg-blue-400' : 'bg-emerald-400'}`}></span>
+              <span className="text-zinc-300 font-medium">{totalCount} Instruments</span>
               <span className="text-zinc-600">|</span>
-              <span className="text-zinc-400">TF: <strong className="text-emerald-400">{timeframe}</strong></span>
+              <span className="text-zinc-400">TF: <strong className={isNSE ? 'text-blue-400' : 'text-emerald-400'}>{timeframe}</strong></span>
             </div>
             {lastUpdated && (
               <span className="text-[10px] sm:text-[11px] text-zinc-500 font-mono">
@@ -286,3 +339,4 @@ export const Header: React.FC<HeaderProps> = ({
     </header>
   );
 };
+
