@@ -9,15 +9,16 @@ import {
   NSEHistoricalResponse,
 } from '../types';
 
-export const NSE_INSTRUMENTS: NSEInstrumentMeta[] = [
-  // Benchmark & Sector Indices
+export const NSE_INDICES: NSEInstrumentMeta[] = [
   { symbol: 'NIFTY 50', companyName: 'Nifty 50 Benchmark Index', sector: 'Indices', segment: 'INDEX', lotSize: 25, exchange: 'NSE', isIndex: true },
   { symbol: 'BANKNIFTY', companyName: 'Nifty Bank Index', sector: 'Banking', segment: 'INDEX', lotSize: 15, exchange: 'NSE', isIndex: true },
   { symbol: 'FINNIFTY', companyName: 'Nifty Financial Services', sector: 'Financials', segment: 'INDEX', lotSize: 25, exchange: 'NSE', isIndex: true },
   { symbol: 'NIFTY IT', companyName: 'Nifty IT Sector Index', sector: 'IT', segment: 'INDEX', lotSize: 50, exchange: 'NSE', isIndex: true },
   { symbol: 'NIFTY AUTO', companyName: 'Nifty Auto Sector Index', sector: 'Auto', segment: 'INDEX', lotSize: 50, exchange: 'NSE', isIndex: true },
   { symbol: 'NIFTY METAL', companyName: 'Nifty Metal Sector Index', sector: 'Metals', segment: 'INDEX', lotSize: 50, exchange: 'NSE', isIndex: true },
+];
 
+export const NSE_INSTRUMENTS: NSEInstrumentMeta[] = [
   // Banking (Private & PSU)
   { symbol: 'HDFCBANK', companyName: 'HDFC Bank Ltd', sector: 'Banking', segment: 'BANKNIFTY', lotSize: 550, exchange: 'NSE' },
   { symbol: 'ICICIBANK', companyName: 'ICICI Bank Ltd', sector: 'Banking', segment: 'BANKNIFTY', lotSize: 700, exchange: 'NSE' },
@@ -52,7 +53,6 @@ export const NSE_INSTRUMENTS: NSEInstrumentMeta[] = [
   { symbol: 'ABCAPITAL', companyName: 'Aditya Birla Capital', sector: 'Financials', segment: 'FO', lotSize: 3100, exchange: 'NSE' },
   { symbol: 'SBICARD', companyName: 'SBI Cards & Payment', sector: 'Financials', segment: 'FO', lotSize: 800, exchange: 'NSE' },
   { symbol: 'LICHSGFIN', companyName: 'LIC Housing Finance', sector: 'Financials', segment: 'FO', lotSize: 1000, exchange: 'NSE' },
-  { symbol: 'POONAWALLA', companyName: 'Poonawalla Fincorp Ltd', sector: 'Financials', segment: 'FO', lotSize: 1250, exchange: 'NSE' },
   { symbol: 'PEL', companyName: 'Piramal Enterprises Ltd', sector: 'Financials', segment: 'FO', lotSize: 750, exchange: 'NSE' },
 
   // Energy, Oil, Gas & Power
@@ -74,8 +74,6 @@ export const NSE_INSTRUMENTS: NSEInstrumentMeta[] = [
   { symbol: 'ADANIPOWER', companyName: 'Adani Power Ltd', sector: 'Energy', segment: 'FO', lotSize: 1750, exchange: 'NSE' },
   { symbol: 'TORNTPOWER', companyName: 'Torrent Power Ltd', sector: 'Energy', segment: 'FO', lotSize: 750, exchange: 'NSE' },
   { symbol: 'JSWENERGY', companyName: 'JSW Energy Ltd', sector: 'Energy', segment: 'FO', lotSize: 1000, exchange: 'NSE' },
-  { symbol: 'NHPC', companyName: 'NHPC Limited', sector: 'Energy', segment: 'FO', lotSize: 6000, exchange: 'NSE' },
-  { symbol: 'SJVN', companyName: 'SJVN Limited', sector: 'Energy', segment: 'FO', lotSize: 4500, exchange: 'NSE' },
   { symbol: 'CESC', companyName: 'CESC Limited', sector: 'Energy', segment: 'FO', lotSize: 3500, exchange: 'NSE' },
   { symbol: 'OIL', companyName: 'Oil India Ltd', sector: 'Oil, Gas & Energy', segment: 'FO', lotSize: 1050, exchange: 'NSE' },
   { symbol: 'PETRONET', companyName: 'Petronet LNG Ltd', sector: 'Oil, Gas & Energy', segment: 'FO', lotSize: 3000, exchange: 'NSE' },
@@ -94,7 +92,6 @@ export const NSE_INSTRUMENTS: NSEInstrumentMeta[] = [
   { symbol: 'TATAELXSI', companyName: 'Tata Elxsi Ltd', sector: 'Information Technology', segment: 'IT', lotSize: 100, exchange: 'NSE' },
   { symbol: 'KPITTECH', companyName: 'KPIT Technologies Ltd', sector: 'Information Technology', segment: 'IT', lotSize: 400, exchange: 'NSE' },
   { symbol: 'OFSS', companyName: 'Oracle Financial Services', sector: 'Information Technology', segment: 'IT', lotSize: 75, exchange: 'NSE' },
-  { symbol: 'CYIENT', companyName: 'Cyient Limited', sector: 'Information Technology', segment: 'IT', lotSize: 350, exchange: 'NSE' },
 
   // Automobiles & Auto Components
   { symbol: 'TATAMOTORS', companyName: 'Tata Motors Ltd', sector: 'Automobile', segment: 'AUTO', lotSize: 700, exchange: 'NSE' },
@@ -112,24 +109,20 @@ export const NSE_INSTRUMENTS: NSEInstrumentMeta[] = [
   { symbol: 'APOLLOTYRE', companyName: 'Apollo Tyres Ltd', sector: 'Automobile', segment: 'AUTO', lotSize: 1700, exchange: 'NSE' },
   { symbol: 'MRF', companyName: 'MRF Limited', sector: 'Automobile', segment: 'AUTO', lotSize: 5, exchange: 'NSE' },
   { symbol: 'EXIDEIND', companyName: 'Exide Industries Ltd', sector: 'Automobile', segment: 'AUTO', lotSize: 1800, exchange: 'NSE' },
-  { symbol: 'AMARAJABAT', companyName: 'Amara Raja Energy & Mobility', sector: 'Automobile', segment: 'AUTO', lotSize: 600, exchange: 'NSE' },
   { symbol: 'ESCORTS', companyName: 'Escorts Kubota Ltd', sector: 'Automobile', segment: 'AUTO', lotSize: 175, exchange: 'NSE' },
   { symbol: 'SONACOMS', companyName: 'Sona BLW Precision', sector: 'Automobile', segment: 'AUTO', lotSize: 1000, exchange: 'NSE' },
-  { symbol: 'TIINDIA', companyName: 'Tube Investments of India', sector: 'Automobile', segment: 'AUTO', lotSize: 150, exchange: 'NSE' },
 
   // Metals, Steel & Mining
+  { symbol: 'VEDL', companyName: 'Vedanta Limited', sector: 'Metals & Mining', segment: 'METALS', lotSize: 1150, exchange: 'NSE' },
   { symbol: 'TATASTEEL', companyName: 'Tata Steel Ltd', sector: 'Metals & Mining', segment: 'METALS', lotSize: 5500, exchange: 'NSE' },
   { symbol: 'JSWSTEEL', companyName: 'JSW Steel Ltd', sector: 'Metals & Mining', segment: 'METALS', lotSize: 675, exchange: 'NSE' },
   { symbol: 'HINDALCO', companyName: 'Hindalco Industries Ltd', sector: 'Metals & Mining', segment: 'METALS', lotSize: 1400, exchange: 'NSE' },
-  { symbol: 'VEDL', companyName: 'Vedanta Limited', sector: 'Metals & Mining', segment: 'METALS', lotSize: 1150, exchange: 'NSE' },
   { symbol: 'JINDALSTEL', companyName: 'Jindal Steel & Power', sector: 'Metals & Mining', segment: 'METALS', lotSize: 625, exchange: 'NSE' },
   { symbol: 'NATIONALUM', companyName: 'National Aluminium Co', sector: 'Metals & Mining', segment: 'METALS', lotSize: 3750, exchange: 'NSE' },
   { symbol: 'SAIL', companyName: 'Steel Authority of India', sector: 'Metals & Mining', segment: 'METALS', lotSize: 4750, exchange: 'NSE' },
   { symbol: 'NMDC', companyName: 'NMDC Limited', sector: 'Metals & Mining', segment: 'METALS', lotSize: 3350, exchange: 'NSE' },
   { symbol: 'HINDZINC', companyName: 'Hindustan Zinc Ltd', sector: 'Metals & Mining', segment: 'METALS', lotSize: 1250, exchange: 'NSE' },
-  { symbol: 'HINDCOPPER', companyName: 'Hindustan Copper Ltd', sector: 'Metals & Mining', segment: 'METALS', lotSize: 2650, exchange: 'NSE' },
   { symbol: 'JSL', companyName: 'Jindal Stainless Ltd', sector: 'Metals & Mining', segment: 'METALS', lotSize: 750, exchange: 'NSE' },
-  { symbol: 'RATNAMANI', companyName: 'Ratnamani Metals & Tubes', sector: 'Metals & Mining', segment: 'METALS', lotSize: 150, exchange: 'NSE' },
   { symbol: 'APLAPOLLO', companyName: 'APL Apollo Tubes Ltd', sector: 'Metals & Mining', segment: 'METALS', lotSize: 550, exchange: 'NSE' },
 
   // Pharmaceuticals, Healthcare & Diagnostics
@@ -166,7 +159,6 @@ export const NSE_INSTRUMENTS: NSEInstrumentMeta[] = [
   { symbol: 'GODREJCP', companyName: 'Godrej Consumer Products', sector: 'Consumer Goods & FMCG', segment: 'FMCG', lotSize: 500, exchange: 'NSE' },
   { symbol: 'COLPAL', companyName: 'Colgate-Palmolive (India)', sector: 'Consumer Goods & FMCG', segment: 'FMCG', lotSize: 350, exchange: 'NSE' },
   { symbol: 'MCDOWELL-N', companyName: 'United Spirits Ltd', sector: 'Consumer Goods & FMCG', segment: 'FO', lotSize: 400, exchange: 'NSE' },
-  { symbol: 'RADICO', companyName: 'Radico Khaitan Ltd', sector: 'Consumer Goods & FMCG', segment: 'FO', lotSize: 300, exchange: 'NSE' },
   { symbol: 'UBL', companyName: 'United Breweries Ltd', sector: 'Consumer Goods & FMCG', segment: 'FO', lotSize: 350, exchange: 'NSE' },
   { symbol: 'BALRAMCHIN', companyName: 'Balrampur Chini Mills', sector: 'Consumer Goods & FMCG', segment: 'FO', lotSize: 1600, exchange: 'NSE' },
   { symbol: 'PAGEIND', companyName: 'Page Industries Ltd', sector: 'Retail & Consumer', segment: 'FO', lotSize: 15, exchange: 'NSE' },
@@ -214,54 +206,17 @@ export const NSE_INSTRUMENTS: NSEInstrumentMeta[] = [
   { symbol: 'ATUL', companyName: 'Atul Limited', sector: 'Chemicals & Materials', segment: 'FO', lotSize: 75, exchange: 'NSE' },
   { symbol: 'AARTIIND', companyName: 'Aarti Industries Ltd', sector: 'Chemicals & Materials', segment: 'FO', lotSize: 1000, exchange: 'NSE' },
   { symbol: 'DIXON', companyName: 'Dixon Technologies (India)', sector: 'Electronics & Hardware', segment: 'FO', lotSize: 50, exchange: 'NSE' },
-  { symbol: 'KAYNES', companyName: 'Kaynes Technology India', sector: 'Electronics & Hardware', segment: 'FO', lotSize: 125, exchange: 'NSE' },
   { symbol: 'CONCOR', companyName: 'Container Corp of India', sector: 'Infrastructure & Capital Goods', segment: 'FO', lotSize: 1000, exchange: 'NSE' },
   { symbol: 'GMRINFRA', companyName: 'GMR Airports Infrastructure', sector: 'Infrastructure & Capital Goods', segment: 'FO', lotSize: 10000, exchange: 'NSE' },
   { symbol: 'IRCTC', companyName: 'Indian Railway Catering & Tour', sector: 'Retail & Consumer', segment: 'FO', lotSize: 875, exchange: 'NSE' },
-  { symbol: 'RVNL', companyName: 'Rail Vikas Nigam Ltd', sector: 'Infrastructure & Capital Goods', segment: 'FO', lotSize: 1750, exchange: 'NSE' },
-  { symbol: 'IRFC', companyName: 'Indian Railway Finance Corp', sector: 'Financials', segment: 'FO', lotSize: 3750, exchange: 'NSE' },
 ];
 
-/**
- * Fetch Comprehensive Market Snapshot (Endpoint 1: /api/market/quotes)
- */
-export async function fetchMarketQuotes(): Promise<NSEMarketQuotesResponse> {
-  try {
-    const res = await fetch('/api/market/quotes');
-    if (!res.ok) {
-      throw new Error(`Failed to fetch /api/market/quotes with status ${res.status}`);
-    }
-    const data = await res.json();
-    return data;
-  } catch (err) {
-    console.warn('Error calling /api/market/quotes, retrying:', err);
-    throw err;
-  }
-}
+// Client-side Memory Cache for sub-millisecond fast responses
+const clientScreenerCache = new Map<string, { data: any; timestamp: number }>();
+const CLIENT_CACHE_TTL = 10000; // 10s
 
 /**
- * Fetch Historical Candles with Intraday VWAP (Endpoint 2: /api/stock/:symbol/history)
- */
-export async function fetchStockHistory(
-  symbol: string,
-  interval: string = '5m',
-  range: string = '5d'
-): Promise<NSEHistoricalResponse> {
-  try {
-    const res = await fetch(`/api/stock/${encodeURIComponent(symbol)}/history?interval=${encodeURIComponent(interval)}&range=${encodeURIComponent(range)}`);
-    if (!res.ok) {
-      throw new Error(`Failed to fetch /api/stock/${symbol}/history with status ${res.status}`);
-    }
-    const data = await res.json();
-    return data;
-  } catch (err) {
-    console.warn(`Error fetching historical history for ${symbol}:`, err);
-    throw err;
-  }
-}
-
-/**
- * Fetch NSEScreenerData for the table and filters
+ * Fetch NSEScreenerData for the table and filters with client-side SWR
  */
 export async function fetchNSEScreenerData(
   interval: Timeframe = '15m',
@@ -275,8 +230,19 @@ export async function fetchNSEScreenerData(
   marketStatus?: NSEMarketStatus;
   sectors?: any[];
 }> {
+  const cacheKey = `${interval}_${segment}_${config.lengthK}_${config.lengthD}_${config.lengthEMA}_${config.overbought}_${config.oversold}`;
+  const now = Date.now();
+  const cached = clientScreenerCache.get(cacheKey);
+
+  // Return cached immediately if fresh
+  if (cached && now - cached.timestamp < CLIENT_CACHE_TTL) {
+    return {
+      ...cached.data,
+      cached: true,
+    };
+  }
+
   try {
-    // Prefer the new comprehensive /api/market/quotes if interval matches or fallback to /api/nse/screener
     const params = new URLSearchParams({
       interval,
       lengthK: config.lengthK.toString(),
@@ -298,17 +264,64 @@ export async function fetchNSEScreenerData(
       throw new Error(data.error || 'Failed to fetch NSE screener data');
     }
 
-    return {
-      items: data.items,
+    // Filter out indices so ONLY authentic F&O underlying stocks are returned
+    const foStocksOnly: NSEItem[] = data.items.filter((i: any) => !i.isIndex && i.segment !== 'INDEX');
+
+    const result = {
+      items: foStocksOnly,
       lastUpdated: Date.now(),
       cached: data.cached,
       indices: data.indices,
       marketStatus: data.marketStatus,
       sectors: data.sectors,
     };
+
+    clientScreenerCache.set(cacheKey, { data: result, timestamp: now });
+    return result;
   } catch (error) {
+    if (cached) {
+      return cached.data;
+    }
     console.error('Error fetching NSE screener data:', error);
     throw error;
+  }
+}
+
+/**
+ * Fetch Comprehensive Market Snapshot
+ */
+export async function fetchMarketQuotes(): Promise<NSEMarketQuotesResponse> {
+  try {
+    const res = await fetch('/api/market/quotes');
+    if (!res.ok) {
+      throw new Error(`Failed to fetch /api/market/quotes with status ${res.status}`);
+    }
+    const data = await res.json();
+    return data;
+  } catch (err) {
+    console.warn('Error calling /api/market/quotes, retrying:', err);
+    throw err;
+  }
+}
+
+/**
+ * Fetch Historical Candles with Intraday VWAP
+ */
+export async function fetchStockHistory(
+  symbol: string,
+  interval: string = '5m',
+  range: string = '5d'
+): Promise<NSEHistoricalResponse> {
+  try {
+    const res = await fetch(`/api/stock/${encodeURIComponent(symbol)}/history?interval=${encodeURIComponent(interval)}&range=${encodeURIComponent(range)}`);
+    if (!res.ok) {
+      throw new Error(`Failed to fetch /api/stock/${symbol}/history with status ${res.status}`);
+    }
+    const data = await res.json();
+    return data;
+  } catch (err) {
+    console.warn(`Error fetching historical history for ${symbol}:`, err);
+    throw err;
   }
 }
 

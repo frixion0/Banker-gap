@@ -61,9 +61,12 @@ export const NSEPage: React.FC<NSEPageProps> = ({
   const [favorites, setFavorites] = useState<string[]>(() => {
     const saved = localStorage.getItem('nse_smi_favorites');
     if (saved) {
-      try { return JSON.parse(saved); } catch (e) {}
+      try { 
+        const parsed = JSON.parse(saved);
+        return parsed.filter((s: string) => s !== 'NIFTY 50' && s !== 'BANKNIFTY' && s !== 'FINNIFTY');
+      } catch (e) {}
     }
-    return ['NIFTY 50', 'BANKNIFTY', 'RELIANCE', 'HDFCBANK', 'TCS', 'TATAMOTORS', 'INFY'];
+    return ['RELIANCE', 'HDFCBANK', 'ICICIBANK', 'VEDL', 'TCS', 'TATAMOTORS', 'INFY', 'SBIN', 'BHARTIARTL'];
   });
 
   const toggleFavorite = useCallback((symbol: string) => {
@@ -119,20 +122,21 @@ export const NSEPage: React.FC<NSEPageProps> = ({
       ENERGY: 0,
       PHARMA: 0,
       FMCG: 0,
-      INDICES: 0,
+      INFRA: 0,
     };
 
     items.forEach((item) => {
+      const sec = (item.sector || '').toLowerCase();
       if (item.segment === 'NIFTY50' || item.symbol === 'NIFTY 50') counts.NIFTY50++;
-      if (item.segment === 'BANKNIFTY' || item.symbol === 'BANKNIFTY') counts.BANKNIFTY++;
-      if (item.sector === 'Financials' || item.sector === 'Banking') counts.FINANCIAL++;
-      if (item.sector === 'IT') counts.IT++;
-      if (item.sector === 'Auto') counts.AUTO++;
-      if (item.sector === 'Metals') counts.METALS++;
-      if (item.sector === 'Energy') counts.ENERGY++;
-      if (item.sector === 'Pharma') counts.PHARMA++;
-      if (item.sector === 'FMCG' || item.sector === 'Retail') counts.FMCG++;
-      if (item.isIndex) counts.INDICES++;
+      if (item.segment === 'BANKNIFTY' || sec.includes('bank')) counts.BANKNIFTY++;
+      if (sec.includes('finan') || sec.includes('bank')) counts.FINANCIAL++;
+      if (sec.includes('it') || sec.includes('tech')) counts.IT++;
+      if (sec.includes('auto')) counts.AUTO++;
+      if (sec.includes('metal') || sec.includes('mining') || item.symbol === 'VEDL') counts.METALS++;
+      if (sec.includes('energy') || sec.includes('oil') || sec.includes('gas') || sec.includes('power')) counts.ENERGY++;
+      if (sec.includes('pharma') || sec.includes('health')) counts.PHARMA++;
+      if (sec.includes('fmcg') || sec.includes('consumer') || sec.includes('retail')) counts.FMCG++;
+      if (sec.includes('infra') || sec.includes('capital') || sec.includes('realty') || sec.includes('defence') || sec.includes('cement') || sec.includes('telecom')) counts.INFRA++;
     });
 
     return counts;
@@ -162,6 +166,31 @@ export const NSEPage: React.FC<NSEPageProps> = ({
   // Filtered & Sorted Items
   const filteredItems = useMemo(() => {
     let result = [...items];
+
+    // Sector Filter
+    if (activeSector !== 'ALL') {
+      if (activeSector === 'NIFTY50') {
+        result = result.filter((i) => i.segment === 'NIFTY50');
+      } else if (activeSector === 'BANKNIFTY') {
+        result = result.filter((i) => i.segment === 'BANKNIFTY' || (i.sector || '').toLowerCase().includes('bank'));
+      } else if (activeSector === 'FINANCIAL') {
+        result = result.filter((i) => (i.sector || '').toLowerCase().includes('finan') || (i.sector || '').toLowerCase().includes('bank'));
+      } else if (activeSector === 'IT') {
+        result = result.filter((i) => (i.sector || '').toLowerCase().includes('it') || (i.sector || '').toLowerCase().includes('tech'));
+      } else if (activeSector === 'AUTO') {
+        result = result.filter((i) => (i.sector || '').toLowerCase().includes('auto'));
+      } else if (activeSector === 'METALS') {
+        result = result.filter((i) => (i.sector || '').toLowerCase().includes('metal') || (i.sector || '').toLowerCase().includes('mining') || i.symbol === 'VEDL');
+      } else if (activeSector === 'ENERGY') {
+        result = result.filter((i) => (i.sector || '').toLowerCase().includes('energy') || (i.sector || '').toLowerCase().includes('oil') || (i.sector || '').toLowerCase().includes('gas') || (i.sector || '').toLowerCase().includes('power'));
+      } else if (activeSector === 'PHARMA') {
+        result = result.filter((i) => (i.sector || '').toLowerCase().includes('pharma') || (i.sector || '').toLowerCase().includes('health'));
+      } else if (activeSector === 'FMCG') {
+        result = result.filter((i) => (i.sector || '').toLowerCase().includes('fmcg') || (i.sector || '').toLowerCase().includes('consumer') || (i.sector || '').toLowerCase().includes('retail'));
+      } else if (activeSector === 'INFRA') {
+        result = result.filter((i) => (i.sector || '').toLowerCase().includes('infra') || (i.sector || '').toLowerCase().includes('capital') || (i.sector || '').toLowerCase().includes('realty') || (i.sector || '').toLowerCase().includes('defence') || (i.sector || '').toLowerCase().includes('cement') || (i.sector || '').toLowerCase().includes('telecom'));
+      }
+    }
 
     // Search query
     if (searchQuery.trim()) {

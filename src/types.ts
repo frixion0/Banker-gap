@@ -161,7 +161,7 @@ export type NSESector =
   | 'ENERGY'
   | 'PHARMA'
   | 'FMCG'
-  | 'INDICES';
+  | 'INFRA';
 
 export type BuildupType = 'Long Buildup' | 'Short Buildup' | 'Long Unwinding' | 'Short Covering' | 'Neutral';
 

@@ -428,6 +428,12 @@ const NSE_BASE_PRICES: Record<string, { price: number; turnover: number; lot: nu
   'SHRIRAMFIN': { price: 3180.0, turnover: 840, lot: 300 },
   'MOTHERSON': { price: 188.0, turnover: 560, lot: 3100 },
   'VEDL': { price: 445.0, turnover: 1045, lot: 1150 },
+  'HINDZINC': { price: 504.5, turnover: 480, lot: 1250 },
+  'HINDALCO': { price: 685.0, turnover: 820, lot: 1400 },
+  'JINDALSTEL': { price: 920.0, turnover: 710, lot: 625 },
+  'NATIONALUM': { price: 188.5, turnover: 580, lot: 3750 },
+  'SAIL': { price: 128.0, turnover: 460, lot: 4750 },
+  'NMDC': { price: 215.0, turnover: 520, lot: 3350 },
   'PFC': { price: 490.0, turnover: 820, lot: 1300 },
   'REC': { price: 560.0, turnover: 790, lot: 1000 },
 };
@@ -443,8 +449,8 @@ const NSE_CURATED_SESSION_STATS: Record<string, {
   turnoverCr: number;
 }> = {
   'VEDL': { prevClose: 445.00, ltp: 463.35, changePct: 4.12, oiChangePct: 5.61, buildup: 'Long Buildup', volume: 22800000, turnoverCr: 1045.0 },
+  'HINDZINC': { prevClose: 498.20, ltp: 504.60, changePct: 1.28, oiChangePct: 2.45, buildup: 'Long Buildup', volume: 4800000, turnoverCr: 242.0 },
   'BEL': { prevClose: 295.00, ltp: 304.60, changePct: 3.25, oiChangePct: 4.10, buildup: 'Long Buildup', volume: 16500000, turnoverCr: 498.0 },
-  'HINDCOPPER': { prevClose: 312.00, ltp: 321.70, changePct: 3.11, oiChangePct: 3.80, buildup: 'Long Buildup', volume: 11200000, turnoverCr: 356.0 },
   'PFC': { prevClose: 490.00, ltp: 503.95, changePct: 2.85, oiChangePct: 4.50, buildup: 'Long Buildup', volume: 9800000, turnoverCr: 490.0 },
   'NATIONALUM': { prevClose: 188.50, ltp: 193.50, changePct: 2.65, oiChangePct: 3.20, buildup: 'Long Buildup', volume: 14200000, turnoverCr: 272.0 },
   'TRENT': { prevClose: 6850.00, ltp: 7018.00, changePct: 2.45, oiChangePct: 2.90, buildup: 'Long Buildup', volume: 1250000, turnoverCr: 875.0 },
@@ -662,14 +668,15 @@ function calculateIntradayVWAP(klines: Kline[]): any[] {
   });
 }
 
-// Generate comprehensive snapshot for all 208 NSE F&O underlying instruments
+// Generate comprehensive snapshot for all NSE F&O underlying instruments
 async function getComprehensiveMarketSnapshot() {
   const now = Date.now();
   if (cache.marketQuotes.data && now - cache.marketQuotes.timestamp < MARKET_QUOTES_CACHE_TTL) {
     return cache.marketQuotes.data;
   }
 
-  const instruments = NSE_INSTRUMENTS.filter(i => !i.isIndex);
+  // Filter out any index instruments so only authentic F&O underlying stocks are processed
+  const instruments = NSE_INSTRUMENTS.filter(i => !i.isIndex && i.segment !== 'INDEX');
   const defaultSMIConfig: SMIConfig = {
     lengthK: 35,
     lengthD: 2,
@@ -684,8 +691,8 @@ async function getComprehensiveMarketSnapshot() {
   let totalDeclines = 0;
   let totalUnchanged = 0;
 
-  for (let idx = 0; idx < NSE_INSTRUMENTS.length; idx++) {
-    const inst = NSE_INSTRUMENTS[idx];
+  for (let idx = 0; idx < instruments.length; idx++) {
+    const inst = instruments[idx];
     const baseMeta = NSE_BASE_PRICES[inst.symbol] || {
       price: 450 + (Math.abs(inst.symbol.split('').reduce((acc, c) => acc + c.charCodeAt(0), 0)) * 7) % 3800,
       turnover: 650,
@@ -1156,6 +1163,10 @@ app.get('/api/nse/screener', async (req: Request, res: Response) => {
 
 // Start Express Server + Vite Middleware
 async function startServer() {
+  // Pre-warm the cache asynchronously so first request responds instantly
+  getComprehensiveMarketSnapshot()
+    .then((snap) => console.log(`[NSE Engine] Market snapshot warmed with ${snap.quotes.length} F&O underlying stocks`))
+    .catch((err) => console.error('[NSE Engine] Snapshot warmup error:', err));
 
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
